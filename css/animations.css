@@ -1,0 +1,425 @@
+/* Animações contidas: entrada, roadmap, check, XP, transição, loading e
+   comemoração. Quem prefere menos movimento já é respeitado em base.css:
+   aqui só sobra o estado final, calmo. */
+
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Entrada de página. */
+#app > * {
+  animation: page-in 450ms var(--ease-out) both;
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Início: textos sobem em sequência e o código de fundo respira devagar. */
+.hero-inner > * {
+  animation: page-in 600ms var(--ease-out) both;
+}
+
+.hero-inner > *:nth-child(2) { animation-delay: 90ms; }
+.hero-inner > *:nth-child(3) { animation-delay: 180ms; }
+.hero-inner > *:nth-child(4) { animation-delay: 270ms; }
+
+.hero-code {
+  animation: hero-drift 14s ease-in-out infinite alternate;
+}
+
+@keyframes hero-drift {
+  from { transform: translateY(-10px); }
+  to { transform: translateY(10px); }
+}
+
+/* Roadmap: seletor de fases deslizando. */
+.phase-picker {
+  transition: grid-template-rows 380ms var(--ease-out), visibility 0s 380ms;
+}
+
+.phase-picker.is-open {
+  transition: grid-template-rows 380ms var(--ease-out);
+}
+
+.phase-card {
+  animation: page-in 420ms var(--ease-out) backwards;
+}
+
+.phase-card:nth-child(2) { animation-delay: 50ms; }
+.phase-card:nth-child(3) { animation-delay: 100ms; }
+.phase-card:nth-child(4) { animation-delay: 150ms; }
+.phase-card:nth-child(5) { animation-delay: 200ms; }
+
+/* Nós do caminho entram em sequência, sem sair do lugar: a linha do SVG
+   é medida pela posição final. */
+.node {
+  animation: node-fade 480ms ease backwards;
+  animation-delay: var(--node-delay, 0ms);
+}
+
+@keyframes node-fade {
+  from { opacity: 0; }
+}
+
+.node.is-locked {
+  animation-name: node-fade-locked;
+}
+
+@keyframes node-fade-locked {
+  from { opacity: 0; }
+  to { opacity: 0.62; }
+}
+
+.node-circle {
+  animation: node-pop 520ms var(--ease-out) backwards;
+  animation-delay: var(--node-delay, 0ms);
+}
+
+@keyframes node-pop {
+  from {
+    transform: scale(0.45);
+    opacity: 0;
+  }
+}
+
+/* Nó atual: pulso magenta chamando para onde continuar. */
+.node.is-current .node-circle {
+  animation:
+    node-pop 520ms var(--ease-out) backwards,
+    node-pulse 2.3s ease-in-out infinite;
+  animation-delay: var(--node-delay, 0ms), calc(var(--node-delay, 0ms) + 520ms);
+}
+
+@keyframes node-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 5px var(--magenta-dim), 0 10px 30px rgba(233, 63, 216, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 14px rgba(233, 63, 216, 0.05), 0 10px 38px rgba(233, 63, 216, 0.5);
+  }
+}
+
+.node-here {
+  animation: here-bob 2.3s ease-in-out infinite;
+}
+
+@keyframes here-bob {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(-4px); }
+}
+
+/* Aula bloqueada clicada: treme e avisa. */
+.node.is-shaking .node-circle {
+  animation: node-shake 430ms ease;
+}
+
+@keyframes node-shake {
+  0%, 100% { transform: translateX(0); }
+  18% { transform: translateX(-5px) rotate(-3deg); }
+  38% { transform: translateX(5px) rotate(3deg); }
+  58% { transform: translateX(-4px); }
+  78% { transform: translateX(3px); }
+}
+
+/* Botões e marca: resposta curta ao clique e ao hover. */
+.button:active, .copy-button:active, .topbar-link:active {
+  transform: scale(0.97);
+}
+
+.brand-mark {
+  transition: transform 260ms var(--ease-out);
+}
+
+.brand:hover .brand-mark {
+  transform: rotate(-8deg) scale(1.08);
+}
+
+.step-marker {
+  transition: background var(--transition), border-color var(--transition), color var(--transition);
+}
+
+/* Check: a caixinha dá um pulinho e o XP comemora. */
+.check-row:has(.check-input:checked) .check-box {
+  animation: check-pop 380ms var(--ease-out);
+}
+
+.check-row:has(.check-input:checked) .check-xp {
+  animation: xp-pop 500ms var(--ease-out);
+}
+
+@keyframes check-pop {
+  0% { transform: scale(0.7); }
+  55% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+
+@keyframes xp-pop {
+  0% { transform: translateY(4px) scale(0.9); opacity: 0.4; }
+  55% { transform: translateY(-2px) scale(1.12); opacity: 1; }
+  100% { transform: none; }
+}
+
+.side-xp.is-gained,
+.topbar-xp.is-gained {
+  animation: xp-pop 550ms var(--ease-out);
+  color: var(--green);
+}
+
+.xp-bar span {
+  transition: width 550ms var(--ease-out);
+}
+
+.lesson-banner:not([hidden]) {
+  animation: page-in 500ms var(--ease-out) both;
+}
+
+.lesson-banner .icon-banner {
+  animation: check-pop 550ms var(--ease-out);
+}
+
+.hint[open] p {
+  animation: page-in 300ms var(--ease-out) both;
+}
+
+/* Foguinho da sequência: tremula de leve, sem chamar atenção. */
+.icon-flame svg {
+  transform-origin: 50% 88%;
+  animation: flame-flicker 2.6s ease-in-out infinite;
+}
+
+@keyframes flame-flicker {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  35% { transform: scale(1.06, 1.1) rotate(-2deg); }
+  70% { transform: scale(0.98, 1.03) rotate(1.5deg); }
+}
+
+/* Código Luau flutuando nas bordas da transição e do loading. */
+.code-float {
+  animation: code-float var(--float-time, 11s) ease-in-out infinite alternate;
+  animation-delay: var(--float-delay, 0s);
+}
+
+@keyframes code-float {
+  from { transform: translateY(-12px); }
+  to { transform: translateY(12px); }
+}
+
+.code-edges {
+  animation: edges-in 500ms ease both;
+}
+
+@keyframes edges-in {
+  from { opacity: 0; }
+}
+
+/* Transição entre páginas: véu curto com a marca e código nas bordas. */
+.page-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 210ms ease;
+}
+
+.page-transition.is-on {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.transition-brand {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 26px;
+  letter-spacing: -0.01em;
+  transform: translateY(10px) scale(0.96);
+  opacity: 0;
+  transition: transform 300ms var(--ease-out), opacity 220ms ease;
+}
+
+.page-transition.is-on .transition-brand {
+  transform: none;
+  opacity: 1;
+}
+
+.transition-brand strong {
+  color: var(--magenta-strong);
+  font-weight: 700;
+}
+
+.transition-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--magenta);
+  position: relative;
+  flex: none;
+}
+
+.transition-mark::after {
+  content: "";
+  position: absolute;
+  inset: 11px;
+  border-radius: 3px;
+  background: var(--bg);
+}
+
+/* Loading de entrada, só na primeira visita da sessão. */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  transition: opacity 380ms ease;
+  cursor: pointer;
+}
+
+.splash.is-done {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.splash-skip .splash {
+  display: none;
+}
+
+.splash-inner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 22px;
+  animation: page-in 550ms var(--ease-out) both;
+}
+
+.splash .transition-mark {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  animation: splash-mark 900ms var(--ease-out) both;
+}
+
+.splash .transition-mark::after {
+  inset: 17px;
+  border-radius: 5px;
+}
+
+@keyframes splash-mark {
+  from { transform: scale(0.6) rotate(-8deg); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+.splash-name {
+  font-size: 34px;
+  letter-spacing: -0.01em;
+}
+
+.splash-name strong {
+  color: var(--magenta-strong);
+  font-weight: 700;
+}
+
+.splash-bar {
+  width: 180px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--bg-raise-2);
+  overflow: hidden;
+}
+
+.splash-bar span {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+  background: var(--magenta);
+  animation: splash-fill 1050ms var(--ease-out) forwards;
+}
+
+@keyframes splash-fill {
+  to { width: 100%; }
+}
+
+/* Comemoração: chuva de código caindo nas bordas, centro limpo. */
+.rain-track {
+  animation: rain-fall 36s linear infinite;
+  will-change: transform;
+}
+
+@keyframes rain-fall {
+  from { transform: translateY(0); }
+  to { transform: translateY(-50%); }
+}
+
+.celebration {
+  animation: celebration-in 320ms ease both;
+  transition: opacity 260ms ease;
+}
+
+.celebration.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@keyframes celebration-in {
+  from { opacity: 0; }
+}
+
+.celebration-center > * {
+  animation: page-in 560ms var(--ease-out) backwards;
+}
+
+.celebration-center > *:nth-child(2) { animation-delay: 160ms; }
+.celebration-center > *:nth-child(3) { animation-delay: 240ms; }
+.celebration-center > *:nth-child(4) { animation-delay: 340ms; }
+.celebration-center > *:nth-child(5) { animation-delay: 560ms; }
+.celebration-center > *:nth-child(6) { animation-delay: 680ms; }
+
+.celebration-trophy {
+  animation: trophy-pop 700ms var(--ease-out) backwards;
+}
+
+@keyframes trophy-pop {
+  0% { transform: scale(0.4) rotate(-10deg); opacity: 0; }
+  60% { transform: scale(1.12) rotate(3deg); opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}
+
+.celebration-check {
+  animation: check-pop 500ms var(--ease-out) 520ms backwards;
+}
+
+.celebration-xp.is-counted {
+  animation: xp-pop 500ms var(--ease-out);
+}
+
+/* Movimento reduzido: chuva e bordas paradas e mais discretas. */
+@media (prefers-reduced-motion: reduce) {
+  .code-rain {
+    opacity: 0.4;
+  }
+
+  .code-edges {
+    opacity: 0.55;
+  }
+
+  .node.is-current .node-circle {
+    box-shadow: 0 0 0 6px var(--magenta-dim), 0 10px 30px rgba(233, 63, 216, 0.35);
+  }
+}
