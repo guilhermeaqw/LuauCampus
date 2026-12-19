@@ -1,0 +1,46 @@
+/* Tokens de design. Magenta é ação. Verde é só concluído. */
+
+:root {
+  --bg: #0c0c11;
+  --bg-raise: #15151d;
+  --bg-raise-2: #1e1e28;
+  --line: rgba(255,255,255,.08);
+  --line-strong: rgba(255,255,255,.16);
+  --text: #f4f3f7;
+  --text-soft: #b9b7c4;
+  --text-muted: #9b99ab;
+  --text-faint: #8e8c9c;
+
+  --magenta: #e93fd8;
+  --magenta-strong: #f45fe4;
+  --magenta-ink: #1c0718;
+  --magenta-dim: rgba(233, 63, 216, 0.14);
+
+  --green: #2fe38a;
+  --green-dim: rgba(47, 227, 138, 0.12);
+
+  /* Laranja é só a sequência de dias (o foguinho). */
+  --flame: #ff8a3d;
+  --flame-core: #ffd166;
+
+  /* Cores do código Luau decorativo (bordas, transição, comemoração). */
+  --code-keyword: #c4b5fd;
+  --code-string: #e8c07d;
+  --code-number: #fbbf24;
+  --code-builtin: #93c5fd;
+  --code-prop: #93c5fd;
+  --code-type: #93c5fd;
+  --gold: #ffd166;
+
+  --font-display: "Sora", "Segoe UI", system-ui, sans-serif;
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, "SF Mono", Menlo, monospace;
+  --cta-gradient: linear-gradient(92deg, #7c3aed, #d946ef 55%, #ec4899);
+  --card-gradient: linear-gradient(180deg, #1e1e28, #15151d);
+
+  --topbar-height: 72px;
+  --page-pad: clamp(20px, 4vw, 64px);
+  --radius: 24px;
+  --radius-small: 14px;
+  --transition: 150ms ease;
+}
