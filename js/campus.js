@@ -638,7 +638,7 @@ function display5(){
  document.body.classList.toggle('spaced5',on&&loose5)
  $('nav').setAttribute('aria-label','Principal')
  if(!on){prefs();return}
- $('nav').lastElementChild.setAttribute('aria-current','location')
+ $('nav').querySelector('.on')?.setAttribute('aria-current','location')
  $('tools').innerHTML='<button class="circle" aria-label="Diminuir texto" title="Diminuir texto" data-click="adjust10">A−</button><button class="circle" aria-label="Aumentar texto" title="Aumentar texto" data-click="adjust11">A+</button><button class="circle" aria-label="Ampliar espaçamento do texto" title="Ampliar espaçamento do texto" data-click="adjust12"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 5h12M10 12h12M10 19h12M4 3v18M1 6l3-3 3 3M1 18l3 3 3-3"/></svg></button><button class="circle" aria-label="Tema escuro" title="Tema escuro" data-click="adjust13"></button>'
  update5()
 }
@@ -815,7 +815,7 @@ try{journal=JSON.parse(localStorage.getItem('campus.practice.v1')||'{}')||{}}cat
 function writeNote(k,v){
  journal[k]=v
  try{localStorage.setItem('campus.practice.v1',JSON.stringify(journal))}
- catch{say5('Sem armazenamento. Anotações disponíveis apenas nesta sessão.');$('note').textContent='As anotações não foram salvas no navegador.'}
+ catch{say5('Sem armazenamento. Anotações disponíveis apenas nesta sessão.');if($('note'))$('note').textContent='As anotações não foram salvas no navegador.'}
 }
 function noteField(k,label){
  return '<label>'+label+'<textarea rows="2" maxlength="1600" data-input="note" data-note="'+k+'">'+escapeLuau(journal[k]||'')+'</textarea></label>'
@@ -2396,12 +2396,12 @@ function laterSteps(n){
  const setup=workbench[k-4]
  const build=(lab&&[74,82,110,116,145,157,168,198,200,313].includes(id)?para(lab[0]):'')+plan(id)
  const finish=idx===5?finalTask(id):para(practice)+finalTask(id)
- const note=lab?outcome(lab[1]):para(checkpoints[id]||caseText)
+ const note=lab?outcome(lab[1]):para(setup)
  return [
- ['Objetivo',m.less[idx],start,'Onde montar no Studio?',para(setup)],
- ['Construção',nameOf(n),build,shortRefs[id]?'Pista de sintaxe':'O que observar?',refHint(id,note)],
- ['Na prática',heading,para(/[.?!]$/.test(trial)?trial:trial+'.')+outcome(observed),'Leve para o Studio',para(idx===5?practice:caseText)],
- [idx===5?'Entrega':'Integração',idx===5?'Conclua o projeto do módulo':task.name,finish,'Como conferir?',para(checkpoints[id]||(idx===5?caseText:task.goal))]
+ ['Objetivo',m.less[idx],start,'Que problema estou resolvendo?',para(task.goal)],
+ ['Construção',nameOf(n),build,shortRefs[id]?'Pista de sintaxe':lab?'O que observar?':'Onde montar no Studio?',refHint(id,note)],
+ ['Na prática',heading,para(/[.?!]$/.test(trial)?trial:trial+'.')+(idx===5?para(practice):''),'Conferir o exemplo',outcome(observed)],
+ [idx===5?'Entrega':'Integração',idx===5?'Conclua o projeto do módulo':task.name,finish,'Como conferir?',para(checkpoints[id]||caseText)]
  ]
 }
 const microURL="https://create.roblox.com/docs/pt-br/performance-optimization/microprofiler"
@@ -3851,7 +3851,7 @@ special[49]=[
  ['Promoção','Mude a etiqueta das duas lojas',para('Pare o jogo. Duplique Loja e dê à cópia o nome Quiosque. No Arsenal, troque 40 por 25. Rode de novo sem editar os dois Scripts.')+result24('Na Saída, confira a origem de cada linha',[['coin','Loja','25'],['coin','Quiosque','25']])+para('Se as duas mudaram juntas, você encontrou o lugar certo para a próxima promoção.'),'O que acontece com a tabela?',para('No mesmo ambiente do servidor, as duas chamadas a require para esse módulo recebem a mesma tabela. É a mesma ideia do baú compartilhado na aula 45.')]
 ]
 const modulePictures=["assets/campus/46eaea731c5bbeca.webp", "assets/campus/870bf4956269393d.webp", "assets/campus/116c5b804581a458.webp", "assets/campus/9755cc2f10e2c538.webp", "assets/campus/7898833422d10467.webp", "assets/campus/d1fe6ce0087a166b.webp", "assets/campus/475bbc07c2d80899.webp", "assets/campus/77c13d2bb9484917.webp", "assets/campus/d1fceb04a7a7c25b.webp", "assets/campus/a49fc6202abdc729.webp", "assets/campus/b84a32cce5517816.webp", "assets/campus/6f6397bf82badec9.webp", "assets/campus/08f4bd3ffcc83431.webp", "assets/campus/d841ab2f5930eed5.webp", "assets/campus/ce7bd4ef9a3dd1c7.webp", "assets/campus/7474130e21d17e32.webp", "assets/campus/e9a12f6a38e95e99.webp", "assets/campus/24f9f773409d5db8.webp", "assets/campus/3034ffb00e86b913.webp", "assets/campus/a009d29085bdb281.webp", "assets/campus/1fdb932bc6279a30.webp", "assets/campus/59f3bfc8cac6196b.webp", "assets/campus/8dc744073dced0bf.webp", "assets/campus/c3ee67d28349fa1f.webp", "assets/campus/c7c1db9c189182e5.webp", "assets/campus/5a7cde19dfab0349.webp", "assets/campus/2d4cc19c8bb8fd79.webp", "assets/campus/0b4d3f4715ed08fd.webp", "assets/campus/1cec6674c6ba47c6.webp", "assets/campus/5c8fd38cf17c4008.webp", "assets/campus/1b45c660edabf6b8.webp", "assets/campus/e5104cc69108184c.webp", "assets/campus/67b59b17bf68bf38.webp", "assets/campus/dd9fde3eb71c464b.webp", "assets/campus/92be4178a6b857f9.webp", "assets/campus/40af24ce8b3fe1c1.webp", "assets/campus/a72d19202025b64c.webp", "assets/campus/35e6079895732b3a.webp", "assets/campus/508e6458967da015.webp", "assets/campus/1d2d487a8482b4cc.webp", "assets/campus/f304235a905c3270.webp", "assets/campus/8c91cb4bd8c391a5.webp", "assets/campus/9c440e03d272cc6c.webp", "assets/campus/9a7fb6d656ac6df9.webp", "assets/campus/bb3777bd61e7be16.webp", "assets/campus/aa559044ad4008d8.webp", "assets/campus/e3ee5d7ff2d8d9b8.webp", "assets/campus/79825f79954fab1c.webp"]
-const checkpoints={"195": "A consulta por ID e os índices de equipe devem localizar Ana apenas no time Verde após a mudança.", "205": "Ao descartar o cache local, confira que as moedas continuam disponíveis e que a vaga depende do prazo.", "207": "A sala reconectada deve recuperar a revisão atual mesmo sem receber o aviso perdido.", "208": "Confira se as três páginas contêm cinco, cinco e dois resultados, sem repetir IDs.", "211": "Separe produto válido, item ausente e falha de decodificação pelo status e pelo conteúdo.", "212": "O catálogo só muda se a conversão funcionar e o custo for numérico.", "213": "Identifique quem pode alterar o catálogo e quem apenas consulta a revisão publicada.", "214": "Confira se a resposta pública contém somente os campos aprovados para a vitrine.", "218": "Confira quais saldos permitem construir e se toda recusa preserva saldo e terreno.", "219": "Compare a medição mais lenta com a meta e registre carga, memória e pedidos concluídos.", "220": "Aponte em qual etapa o servidor rejeita uma célula ocupada sem descontar moedas.", "221": "Conte quantos cartões precisam mudar para atualizar o preço e quais só consultam o valor.", "222": "Registre qual medida de espera justificaria trocar a organização das filas.", "223": "Confira se o cálculo de dano ainda exige carregar áudio ou interface.", "225": "Desligue o aviso e confira se o mesmo ataque continua causando o mesmo dano.", "226": "Marque a primeira passagem em que o dano muda e a regra responsável.", "227": "Compare vida final e confirmações de impacto antes e depois da reforma.", "122": "Compare a cor da bandeira nos dois clientes e no servidor. Apenas o cliente que fez a alteração local deve ver a nova cor.", "123": "Confira o mesmo total nos dois clientes e apenas um registro pessoal alterado no servidor.", "124": "Reinicie um avatar. Espere outro CharacterAdded para o mesmo Player, sem novo PlayerAdded.", "125": "Confira no servidor se o placar permanece igual quando a bola entra após o encerramento.", "126": "Compare a equipe dos dois jogadores antes e depois de reiniciar apenas um avatar.", "133": "Confira se o ID do baú leva ao prêmio definido no catálogo do servidor.", "134": "Confirme que sair do alcance antes da decisão impede a concessão.", "135": "Aceite apenas quantidades inteiras de 1 a 100 e preserve o inventário nas recusas.", "136": "Confira que a recusa em 0,2 segundo não adia a liberação em 1 segundo.", "137": "Retomar 128 · Uma resposta que demora", "138": "Confira se cada recusa do baú aparece em uma única categoria."}
+const checkpoints={"195": "A consulta por ID e os índices de equipe devem localizar Ana apenas no time Verde após a mudança.", "205": "Ao descartar o cache local, confira que as moedas continuam disponíveis e que a vaga depende do prazo.", "207": "A sala reconectada deve recuperar a revisão atual mesmo sem receber o aviso perdido.", "208": "Com 25 pontuações em páginas de dez, espere 10, 10 e 5 resultados, sem repetir IDs.", "211": "Separe produto válido, item ausente e falha de decodificação pelo status e pelo conteúdo.", "212": "O catálogo só muda se a conversão funcionar e o custo for numérico.", "213": "Identifique quem pode alterar o catálogo e quem apenas consulta a revisão publicada.", "214": "Confira se a resposta pública contém somente os campos aprovados para a vitrine.", "218": "Confira quais saldos permitem construir e se toda recusa preserva saldo e terreno.", "219": "Compare a medição mais lenta com a meta e registre carga, memória e pedidos concluídos.", "220": "Aponte em qual etapa o servidor rejeita uma célula ocupada sem descontar moedas.", "221": "Conte quantos cartões precisam mudar para atualizar o preço e quais só consultam o valor.", "222": "Registre qual medida de espera justificaria trocar a organização das filas.", "223": "Confira se o cálculo de dano ainda exige carregar áudio ou interface.", "225": "Desligue o aviso e confira se o mesmo ataque continua causando o mesmo dano.", "226": "Marque a primeira passagem em que o dano muda e a regra responsável.", "227": "Compare vida final e confirmações de impacto antes e depois da reforma.", "122": "Compare a cor da bandeira nos dois clientes e no servidor. Apenas o cliente que fez a alteração local deve ver a nova cor.", "123": "Confira o mesmo total nos dois clientes e apenas um registro pessoal alterado no servidor.", "124": "Reinicie um avatar. Espere outro CharacterAdded para o mesmo Player, sem novo PlayerAdded.", "125": "Com dois jogadores disputando uma vaga, confirme uma admissão e uma recusa. A equipe deve terminar dentro da capacidade.", "126": "Compare a equipe dos dois jogadores antes e depois de reiniciar apenas um avatar.", "133": "Confira se o ID do baú leva ao prêmio definido no catálogo do servidor.", "134": "Confirme que sair do alcance antes da decisão impede a concessão.", "135": "Aceite apenas quantidades inteiras de 1 a 100 e preserve o inventário nas recusas.", "136": "Confira que a recusa em 0,2 segundo não adia a liberação em 1 segundo.", "137": "Retomar 128 · Uma resposta que demora", "138": "Confira se cada recusa do baú aparece em uma única categoria."}
 const teachingNotes={
  "1": [
   3,
@@ -5546,20 +5546,770 @@ function renderFive(k=step5,moving=false){
  const number=activeLesson+1,parts=phaseTwo[number]||enrich24(number,guided(activeLesson)),lessonName=nameOf(activeLesson)
  step5=k>=0&&k<4&&Number.isInteger(k)?k:0
  try{localStorage.setItem('campus.step'+number,step5)}catch{}
- const [label,title,lessonBody,tip,help]=parts[step5],body=teach(number,step5,lessonBody)+(phaseTwo[number]&&number%6===0&&step5===3?logbook(number):''),yes=done.has(activeLesson),pos=step5+1
+ const [label,title,lessonBody,tip,help]=parts[step5]
+ const delivery=step5===3&&number%6===0
+ const extension=delivery?'<details><summary>Agora tente sem roteiro</summary>'+para(independent[mid(activeLesson)])+para('Guarde uma primeira tentativa antes de consultar as pistas. Reproduza o caso depois de reiniciar e explique o que mudou.')+'</details>':''
+ const phaseLink=delivery&&number<=288&&number%24===0?'<a class="phaseChallenge" href="#/desafio/'+(number/24)+'">Desafio da fase · '+missions[number/24-1][0]+' →</a>':''
+ const suggested={36:8,48:10,96:12,108:9,114:3,120:1,126:7,132:21,144:2,156:22,168:23,180:19,186:5,192:6,204:20,209:4,210:24,216:11,240:16,252:14,264:15,270:13,288:18,324:17}
+ const rec=step5===3&&suggested[number]
+ const more=rec?'<a class="phaseChallenge" href="#/projeto/'+rec+'">Projeto · '+games[rec-1][0]+' →</a>':''
+ const body=teach(number,step5,lessonBody)+extension+phaseLink+more+(phaseTwo[number]&&number%6===0&&step5===3?logbook(number):''),yes=done.has(activeLesson),pos=step5+1
  app.innerHTML='<div id="rail5"><button class="mobile5" aria-controls="fiveMenu" aria-expanded="false" data-click="this15">'+lessonName+' <small>Etapa '+pos+'/4 ▾</small></button><div class="desk5"><div class="label5">Aula '+pad(number)+'</div><p class="lessonname">'+lessonName+'</p><div class="progress5"><span>Etapa atual</span><span>'+pos+' de 4</span></div></div><div class="bar5" aria-hidden="true"><div style="width:'+pos*25+'%"></div></div><div id="fiveMenu" class="steps5" role="navigation" aria-label="Etapas da aula">'+parts.map((part,i)=>'<button '+(i===step5?'aria-current="step"':'')+' data-click="step" data-step="'+i+'"><span>'+(i+1)+'</span>'+part[0]+'</button>').join('')+'</div><div class="module5"><a href="#/f/'+(mods[mid(activeLesson)].f+1)+'">← '+modCode(mid(activeLesson))+'</a><small>'+count(mid(activeLesson))+' de 6 aulas concluídas · '+pct(6-count(mid(activeLesson)),6)+' restante</small></div></div>'+
  '<article id="text5" aria-labelledby="title5">'+(step5===0?(number>=50?'<img class="art" alt="" src="'+modulePictures[mid(activeLesson)-8]+'"><p class="mission">Projeto · '+escapeLuau(modTasks[mid(activeLesson)].name)+'</p>':($('art'+number)?.innerHTML||'')):'')+'<div class="chapterTitle"><div class="label5">Etapa '+pos+' de 4 &nbsp; / &nbsp; '+label+'</div><button id="focusMode5" class="quietToggle" data-click="mode16" title="Ocultar imagem e navegação"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5M8 12h8"/></svg><span><span class="long5">Modo </span>foco</span></button></div><h1 id="title5" tabindex="-1"><span class="vh5">Aula '+number+', '+lessonName+'. Etapa '+pos+' de 4. </span>'+title+'</h1><div class="reading5">'+body+'<details><summary>'+tip+'</summary>'+help+'</details></div><div class="foot5">'+(step5?'<button class="prev5" data-click="renderFive17">← Etapa anterior</button>':'')+(step5<3?'<button class="btn" data-click="renderFive18"><span class="vh5">Próximo passo, </span>'+parts[step5+1][0]+' '+ic('arrow')+'</button>':(yes?'<button class="prev5" data-click="complete19">✓ Concluída · desfazer</button>':'<button class="btn" data-click="complete20">Concluir aula '+ic('tick')+'</button>'))+'</div>'+lessonPager(activeLesson)+'</article>'
  if(moving){window.scrollTo(0,0);focus5()}
 }
 
+const games=[
+ [
+  "Flecha de plasma",
+  "Arena",
+  "120,135,179",
+  "Domine o skillshot. Acerte um rival em movimento com um disparo que leva tempo para chegar. Dê ao adversário a chance de desviar.",
+  "Construa a arena~Em uma Baseplate, cerque uma área de 80 por 80 studs com paredes ancoradas. Deixe duas caixas como cobertura. Crie um alvo que atravessa a arena de lado e uma câmera alta inclinada. Primeiro use um alvo parado. Ele deve poder se esconder atrás de uma caixa.",
+  "Mire onde o alvo estará~No LocalScript de StarterPlayerScripts, use a câmera para transformar a posição da mira em um raio. Intersecte com o plano horizontal da arena. Desconte a posição do personagem e zere Y antes de normalizar. Se o vetor for nulo, cancele. A 60 studs por segundo, uma flecha leva meio segundo para viajar 30 studs. Um alvo que anda 8 studs por segundo de lado avança cerca de 4 nesse intervalo. Experimente mirar esse tanto à frente.",
+  "Faça o disparo viajar~Crie um RemoteEvent Disparar em ReplicatedStorage. Envie direção e número do pedido. Em ServerScriptService, confira tipo, componentes finitos, personagem ativo, recarga e sequência. Obtenha a origem no servidor. A cada Heartbeat, calcule o avanço por velocidade vezes delta de tempo. Varra o trecho desde a posição anterior com Spherecast, excluindo o atirador. No primeiro impacto, encerre o projétil e aplique no máximo um dano. Limite também o alcance a 60 studs.",
+  "Dê espaço para esquivar~Com dois clientes, mostre a linha de mira só ao atirador. No disparo, divulgue a trajetória aceita para ambos. Use o ID para reconciliar o efeito local com a resposta. Mova o alvo depois do disparo. A flecha mantém a direção inicial. Agora crie três disparos em leque com custo de uma única ativação.",
+  "Parede bloqueia o disparo",
+  "Um alvo que sai da rota escapa",
+  "Pedido repetido não gasta outra carga",
+  "Adicione uma habilidade que atravessa um alvo e para no segundo. Demonstre que várias partes do mesmo avatar contam uma vez."
+ ],
+ [
+  "Linha de visão",
+  "FPS",
+  "116,135,155,177",
+  "Construa um estande em primeira pessoa com alvos, cobertura, munição e recarga. Compare o que a câmera enxerga com o que a ferramenta alcança.",
+  "O centro da tela~Monte três placas a 15, 30 e 60 studs. Use câmera em primeira pessoa e uma mira central em ScreenGui. No cliente, divida ViewportSize por dois e use ViewportPointToRay. Trace um raio de 100 studs excluindo o próprio personagem. O primeiro impacto indica o ponto desejado. Se nada aparecer, use a extremidade do raio.",
+  "O canto da parede~Equipe uma Tool com um Attachment chamado Saida. Ao apontar rente à cobertura, a câmera pode enxergar o alvo com a saída ainda atrás da parede. Faça um segundo raio da saída até o ponto desejado. Marque os dois pontos com peças sem colisão, toque ou consulta. Compare com a flecha da arena. Aqui o impacto é calculado no instante da ação.",
+  "O servidor decide~Envie pelo RemoteEvent a intenção de disparar com sequência e direção finita. O servidor verifica ferramenta equipada, direção admissível, origem coerente com o avatar, cadência e saldo. Refaça a consulta a partir da saída e use o primeiro objeto atingido. Registre o gasto uma vez. O cliente mostra a reação imediata e espera a confirmação para atualizar os pontos.",
+  "A última carga~Comece com seis cargas. Permita recarregar apenas uma vez por vez. Guarde a identidade da ferramenta e da vida atual antes de esperar. Ao concluir, descarte a ação se o jogador mudou de personagem ou desequipou. Com dois clientes, compare as marcas locais com a pontuação oficial.",
+  "A cobertura bloqueia mesmo com a câmera livre",
+  "O sétimo disparo sem recarga falha",
+  "Renascer cancela a recarga antiga",
+  "Crie placas móveis que valem pontos durante uma janela curta. Explique como o servidor resolve um disparo no instante em que a janela fecha."
+ ],
+ [
+  "Volta perfeita",
+  "Corrida",
+  "104,111,114,126",
+  "Construa um kart e uma pista com curvas, parciais e reinício. A passagem pela chegada só vale após completar o percurso.",
+  "Faça uma roda girar~Comece com um chassi livre e um VehicleSeat preso por WeldConstraint. Use rodas cilíndricas sem âncora. Para cada eixo alinhe dois Attachments na mesma posição e com eixos paralelos, um no suporte e outro na roda. Conecte com HingeConstraint. Gire uma roda à mão em Play antes de duplicar. Evite soldar a roda ao chassi.",
+  "Tração e direção~Nas rodas de tração use o modo Motor. Ajuste AngularVelocity pelo ThrottleFloat e dê torque suficiente em MotorMaxTorque. Teste o sinal de cada lado. Na frente, coloque um suporte entre chassi e roda. Um segundo HingeConstraint vertical no modo Servo gira o suporte conforme SteerFloat. Limite TargetAngle a 25 graus e ajuste ServoMaxTorque. A roda continua livre no seu eixo horizontal.",
+  "Conte uma volta válida~Desenhe um circuito com quatro portais largos em ordem. No servidor, associe o piloto ao assento ocupado e guarde o próximo portal por piloto. Ao atravessar, confira direção pelo produto escalar do avanço com a frente do portal, sequência e tempo plausível. Atualize o índice antes de avisar a interface. Em alta velocidade, confira também o segmento entre duas posições para evitar pular um portal.",
+  "Cronometre e recupere~Anote os.clock no servidor na largada e calcule a diferença na chegada. Guarde a orientação segura do último portal válido. Ao capotar, use PivotTo acima dele e zere as velocidades linear e angular. Evite pontuar pelo próprio reposicionamento. Faça uma volta cortando caminho e outra em marcha à ré.",
+  "Quatro rodas cruzando não quadruplicam a parcial",
+  "Um atalho não completa a volta",
+  "Dois pilotos mantêm tempos independentes",
+  "Crie uma prova contra seu próprio fantasma. Grave posições com tempo e interpole a reprodução sem colisão. Compare duas taxas de quadros."
+ ],
+ [
+  "Expresso entre mundos",
+  "Sistemas",
+  "198,209,210",
+  "Leve dados entre places. Escolha uma pista no lobby e apareça em outro place da mesma experiência. Leve o nome da pista e preserve as moedas mesmo se a viagem falhar.",
+  "Duas portas, um jogo~Um place é um cenário. Uma experiência pode conter o lobby e a corrida. No Studio, use uma experiência de teste e publique um segundo cenário nela. Anote o PlaceId de cada um. game.PlaceId identifica o cenário atual e game.GameId identifica a experiência. Antes de publicar, simule a chegada com uma tabela que tenha pista igual a Deserto e versao igual a 1.",
+  "Envie a escolha~Em um Script do servidor no lobby, obtenha TeleportService e crie um TeleportOptions com Instance.new. Aceite apenas pistas previstas. Use SetTeleportData nas opções para colocar uma tabela pequena com pista e versao. Chame TeleportAsync usando o PlaceId de destino, a lista de jogadores e as opções, nessa ordem. Proteja a chamada com pcall. Marque a viagem como pendente antes de iniciar para evitar dois pedidos.",
+  "Leia na chegada~No servidor do destino, trate PlayerAdded e os jogadores que já chegaram. Para cada jogador, leia GetJoinData uma única vez por entrada. Verifique SourceGameId e SourcePlaceId esperados. Confira se TeleportData é uma tabela, se versao vale 1 e se a pista consta no catálogo. Sem dados válidos, use a pista padrão. Mostre na Saída a pista escolhida e compare com uma entrada direta.",
+  "Proteja o progresso~TeleportData serve para preferências, como pista ou tema. Para moedas, use o mesmo DataStore da experiência, com mesmo nome, escopo e chave por UserId. Confirme a gravação do perfil no servidor antes da viagem e coordene a saída da sessão anterior com a leitura no destino. Se a leitura falhar, preserve os dados e ofereça nova tentativa. Trate também TeleportInitFailed para liberar apenas a pessoa que ficou. O teleporte real requer os places publicados e o aplicativo Roblox. No Play do Studio, simule sucesso, atraso e falha.",
+  "Entrar direto escolhe a pista padrão",
+  "O destino ignora saldo recebido no pacote",
+  "Falhar libera nova tentativa sem duplicar prêmio",
+  "Transporte uma dupla. Uma pessoa chega e outra fica no lobby. Recupere a vaga sem criar uma segunda partida nem conceder a recompensa duas vezes."
+ ],
+ [
+  "Vale das torres",
+  "Estratégia",
+  "65,117,186",
+  "Tower defense. Defenda um portal com torres que escolhem alvos e gastam energia.",
+  "Desenhe uma rota~Distribua seis marcadores numerados numa curva. Faça um inimigo guardar o trecho atual e a distância já percorrida. Transfira a sobra de um trecho para o próximo.",
+  "Escolha quem ameaça mais~Crie uma torre de alcance 18. Filtre pela distância e compare o progresso na rota. Coloque dois inimigos na curva. O mais próximo da torre pode ser o mais distante da saída.",
+  "Construa sem cobrar duas vezes~O servidor reserva uma célula livre, confere o saldo e registra a torre na mesma operação. Faça dois clientes tentarem ocupar a mesma célula.",
+  "Escale as ondas~Compare dez e cem inimigos com o mesmo percurso. Divida as consultas de torres entre quadros e confira se a última onda mantém o resultado.",
+  "Uma célula comporta uma torre",
+  "Uma derrota encerra a onda",
+  "A seleção respeita o progresso",
+  "Adicione uma bifurcação em que o caminho mais curto é o mais lento."
+ ],
+ [
+  "Coração de pedra",
+  "RPG",
+  "179,183,192",
+  "Derrote um chefe em duas fases com uma equipe e distribua recompensas.",
+  "Delimite a sala~Crie um salão com duas colunas. Faça o chefe patrulhar até enxergar um jogador. Guarde a última posição visível.",
+  "Avise antes do ataque~Marque uma área no chão e aguarde um segundo. Consulte a área novamente no impacto. Quem escapou do círculo evita o dano.",
+  "Interrompa o golpe~Ao passar de metade da vida, invalide a preparação antiga e troque de fase. Remova sinais antigos antes de escolher a próxima ação.",
+  "Divida o prêmio~Identifique a partida e os participantes no servidor. Entregue o prêmio uma vez por participante. Simule uma repetição do encerramento.",
+  "Colunas bloqueiam a visão",
+  "O golpe antigo perde efeito",
+  "A repetição preserva o saldo",
+  "Faça dois chefes compartilharem uma barra de energia e lidarem com a saída de um aliado."
+ ],
+ [
+  "Gol de ouro",
+  "Esporte",
+  "99,110,125",
+  "Monte uma partida curta de futebol com chute carregado e placar.",
+  "Construa o campo~Use uma esfera livre e duas traves. Marque a linha do gol com um plano imaginário e guarde a posição anterior da bola.",
+  "Calibre o chute~Meça quanto tempo o jogador segura a ação. Limite a carga no servidor. Multiplique a mudança de velocidade desejada pela massa da bola para determinar o impulso.",
+  "Valide a jogada~Confira proximidade e última posse. Conte gol quando a bola atravessar o plano no sentido correto dentro das traves e abaixo do travessão. Trave a contagem até a nova saída.",
+  "Reinicie o lance~Reposicione a bola e zere as velocidades. Compare dois chutes com massas diferentes e a mesma velocidade desejada.",
+  "Bola por fora não pontua",
+  "Um lance vale um gol",
+  "O apito encerra o placar",
+  "Adicione passes que estimam a posição futura do companheiro."
+ ],
+ [
+  "Salto nas nuvens",
+  "Plataforma",
+  "36,106,156",
+  "Crie um obby com plataformas móveis e pontos de retorno.",
+  "Defina o salto~Monte três alturas alcançáveis a pé. Meça o maior vão confortável antes de acrescentar movimento.",
+  "Mova a plataforma~Guarde duas posições e calcule uma fração pelo tempo de viagem. Compare a peça se movendo sozinha com o avatar sobre ela. Ajuste o transporte se o avatar deslizar.",
+  "Guarde o avanço~Registre no servidor o índice mais alto alcançado na ordem. Ao renascer, espere o novo personagem antes de posicionar.",
+  "Ofereça outra rota~Crie uma via mais longa com saltos menores. Compare as duas com controle e teclado.",
+  "Quedas preservam o último marco",
+  "Reiniciar não cria ouvintes extras",
+  "As duas rotas chegam ao fim",
+  "Crie um trecho com gravidade simulada só para o obstáculo, sem alterar o restante do mapa."
+ ],
+ [
+  "Estação das sementes",
+  "Simulação",
+  "44,86,202",
+  "Plante, espere e colha em terrenos persistentes.",
+  "Prepare os canteiros~Numere quatro parcelas. Guarde para cada uma o dono, a espécie e o instante do plantio.",
+  "Cultive por prazo~Use um relógio de teste que aceite avançar dez segundos. Derive o estágio da diferença entre agora e plantio. Compare parcelas plantadas em momentos diferentes.",
+  "Colha só uma vez~Confira dono, maturidade e capacidade. Só altere a parcela se o inventário aceitar o fruto. Faça dois pedidos seguidos.",
+  "Volte à fazenda~Salve uma cópia fictícia com tempos absolutos em segundos e recarregue após avançar o relógio. Compare com a fazenda que ficou aberta.",
+  "Planta imatura não rende fruto",
+  "Mochila cheia preserva a planta",
+  "Reentrar mantém o estágio",
+  "Inclua uma estação que altera a velocidade sem apagar o crescimento anterior."
+ ],
+ [
+  "Fábrica em cadeia",
+  "Simulação",
+  "58,89,191",
+  "Construa um tycoon com esteiras e gargalos.",
+  "Meça a produção~Faça um gerador enviar uma caixa por segundo até uma prensa que demora dois. Mostre a fila no cenário com peças ancoradas.",
+  "Limite a fila~Use capacidade cinco. Pause a produção quando lotar e retome ao liberar espaço. Conte geradas, aguardando e vendidas.",
+  "Melhore a prensa~Troque o intervalo para meio segundo. Preserve a caixa em andamento e só use o novo prazo na seguinte.",
+  "Confira o balanço~Interrompa a fábrica no meio de uma venda. Guarde um ID por caixa e confira se a soma de todas as etapas explica a produção.",
+  "Fila respeita o limite",
+  "Repetir a venda não paga duas vezes",
+  "A melhoria reduz a fila",
+  "Ligue duas fábricas a uma única doca com atendimento justo."
+ ],
+ [
+  "Luzes apagadas",
+  "Aventura",
+  "116,166,181",
+  "Crie suspense com som espacial, cobertura e um guardião.",
+  "Feche o corredor~Monte uma sala em L com interruptor e saída. Apague a iluminação principal e deixe a rota legível por contraste.",
+  "Crie uma pista~Associe um som próprio e um sinal visual à porta. Compare a localização da origem ao mudar de sala.",
+  "Dê memória ao guardião~Combine alcance, cone de visão e raio até o personagem. Ao perder contato, procure o último ponto conhecido por três segundos.",
+  "Mude a regra~Faça a lanterna aumentar o alcance de detecção. Teste com e sem luz diante da mesma parede.",
+  "A parede bloqueia visão",
+  "O sinal funciona sem áudio",
+  "A busca expira",
+  "Faça dois guardiões compartilharem um alerta sem conhecer a posição atual do jogador escondido."
+ ],
+ [
+  "Disfarce perfeito",
+  "Arena",
+  "124,146,150",
+  "Monte uma rodada de esconde-esconde com objetos de cenário.",
+  "Organize o museu~Crie três modelos simples em ServerStorage. Use uma lista de IDs permitidos e um ponto de spawn para cada equipe.",
+  "Troque a aparência~Anexe uma cópia decorativa sem colisão ao avatar. Guarde as propriedades anteriores para restaurá-las no fim.",
+  "Registre a descoberta~O jogador aponta para o objeto. O servidor verifica raio, distância, equipe e estado da rodada antes de confirmar a descoberta.",
+  "Encerre sem sobras~Simule morte, saída e fim de rodada durante o disfarce. Restaure os controles e descarte a cópia.",
+  "Somente modelos permitidos aparecem",
+  "Revelar exige linha de visão",
+  "Reinício limpa o disfarce",
+  "Crie uma troca de papel no meio da partida sem perder a pontuação."
+ ],
+ [
+  "Rotas do vento",
+  "Aventura",
+  "100,104,111",
+  "Pilote um barco entre ilhas usando vento e orientação.",
+  "Marque o arquipélago~Posicione três ilhas e crie um barco simples com assento. Comece em um plano horizontal, com altura estável.",
+  "Calcule a força útil~Normalize o vento e compare com a frente da embarcação usando Dot. Experimente navegar a favor, de lado e contra o vento.",
+  "Controle o leme~Use a entrada do piloto para girar o rumo pelo tempo decorrido. Limite velocidade e aplique resistência. Registre o tempo até a primeira ilha.",
+  "Entregue a carga~O servidor registra origem, porto de destino e ID do carregamento. Só pague no porto solicitado.",
+  "Mudança de rumo altera o avanço",
+  "Entrega no porto errado falha",
+  "O retorno não duplica moedas",
+  "Introduza correnteza lateral em uma região e desenhe o rumo de compensação."
+ ],
+ [
+  "Minas profundas",
+  "Aventura",
+  "64,119,250",
+  "Escave uma caverna de blocos sem percorrer o mapa inteiro por golpe.",
+  "Indexe a mina~Monte uma grade de blocos de quatro studs. Use coordenadas inteiras para identificar cada célula.",
+  "Escolha o bloco~Trace um raio curto e recue uma fração de stud a partir do impacto na direção oposta à normal. Converta o ponto para a célula atingida.",
+  "Remova em segurança~Valide alcance e ferramenta no servidor. Reserve a célula antes de conceder minério. Revele apenas vizinhos expostos.",
+  "Compare cargas~Conte peças em uma grade cheia e numa versão que mostra apenas superfícies. Meça também o tempo para abrir um túnel.",
+  "Um golpe remove uma célula",
+  "Células vazias não dão minério",
+  "Limites da grade não geram erro",
+  "Gere túneis por região e preserve blocos removidos ao voltar."
+ ],
+ [
+  "Plantão na cidade",
+  "Simulação",
+  "91,136,192",
+  "Coordene uma central de resgate em uma cidade de roleplay.",
+  "Monte os bairros~Crie hospital, praça e garagem. Cada chamado recebe ID, local e estado pendente.",
+  "Reserve o serviço~Dois jogadores podem aceitar o mesmo chamado. Confirme a primeira reserva no servidor e atualize os dois painéis.",
+  "Valide a rota~Só avance de reservado para atendido quando a equipe chegar ao local. A conclusão exige retorno ao hospital.",
+  "Recupere o plantão~Se o responsável sair, reabra o chamado e descarte ações antigas pelo número da tentativa.",
+  "Não há duas reservas",
+  "Saída libera o chamado",
+  "Pagamento exige retorno",
+  "Crie atendimento conjunto de duas equipes com papéis diferentes."
+ ],
+ [
+  "Ilha das marés",
+  "Aventura",
+  "44,189,203",
+  "Sobreviva coletando madeira e construindo abrigo antes da maré.",
+  "Construa a praia~Defina duas alturas de água e três pontos de madeira com tempo de reposição.",
+  "Modele a receita~Um abrigo custa três madeiras e uma corda. Confira todos os materiais antes de consumir qualquer um.",
+  "Suba a água~Alterne maré baixa e alta pelo relógio do servidor. Use a altura do abrigo para decidir se o local protege o grupo.",
+  "Simule a interrupção~Registre uma construção pendente e retome após recarregar uma cópia do inventário. Reconcilie a presença do abrigo com os materiais.",
+  "Receita incompleta preserva estoque",
+  "A maré muda por prazo",
+  "Retomar não duplica abrigo",
+  "Permita doações simultâneas à construção de uma ponte."
+ ],
+ [
+  "Câmara dos espelhos",
+  "Estratégia",
+  "102,116,120",
+  "Abra uma câmara redirecionando luz por espelhos móveis.",
+  "Desenhe a câmara~Monte uma fonte, dois refletores e um receptor. Use peças sem consulta para exibir o percurso da luz.",
+  "Reflita o feixe~No impacto, subtraia da direção o dobro da projeção na normal. Avance a próxima origem ligeiramente para fora da superfície.",
+  "Limite o trabalho~Desconte a distância percorrida e limite o número de reflexões. Pare também se o raio não encontrar outra peça.",
+  "Gire em passos~Permita giros de 15 graus. Atualize o caminho ao mudar uma peça e abra a saída quando o último trecho atingir o receptor.",
+  "Dois espelhos opostos não travam",
+  "Paredes interrompem o raio",
+  "Mover o espelho fecha a saída",
+  "Crie um divisor de luz com orçamento compartilhado entre dois feixes."
+ ],
+ [
+  "Fronteiras de cristal",
+  "Estratégia",
+  "65,184,220",
+  "Comande unidades em um mapa com custos de terreno.",
+  "Desenhe as células~Monte oito por oito casas. Dê custo um à estrada e quatro ao pântano. Exclua montanhas da vizinhança.",
+  "Escolha a rota~Compare busca em largura com Dijkstra entre as mesmas casas. Registre custo acumulado e quantidade de células visitadas.",
+  "Resolva disputas~No servidor, reserve a próxima casa por unidade. Se estiver ocupada, espere ou recalcule sem apagar a ordem final.",
+  "Teste o cerco~Bloqueie uma passagem durante o movimento. Uma rota impossível deve produzir um aviso e interromper novos cálculos até mudar o mapa.",
+  "O menor custo vence",
+  "Unidades não ocupam a mesma casa",
+  "Destino isolado não trava",
+  "Crie uma formação de cinco unidades que atravessa um corredor estreito."
+ ],
+ [
+  "Duelo elemental",
+  "Arena",
+  "176,178,180",
+  "Implemente combos com preparação, defesa e recuperação.",
+  "Marque o tempo~Defina três estados por ataque e registre o instante de entrada. Faça personagens de treino mostrarem o estado por cor e texto.",
+  "Abra a janela~A segunda ação só continua o combo dentro de um intervalo. Simule entradas imediatamente antes, dentro e depois do prazo.",
+  "Valide o contra-ataque~Compare orientação e instante da defesa no servidor. Um acerto confirmado consome a janela uma vez.",
+  "Interrompa a sequência~Troque o personagem durante o golpe. Invalide qualquer dano futuro da vida antiga e limpe os efeitos.",
+  "Ataque fora da janela reinicia o combo",
+  "Defesa de costas falha",
+  "Morte cancela o impacto",
+  "Crie uma esquiva perfeita que devolve energia uma única vez."
+ ],
+ [
+  "Companheiros alados",
+  "RPG",
+  "187,201,305",
+  "Equipe criaturas que seguem o avatar e evoluem sem duplicação.",
+  "Dê identidade~Guarde espécie no catálogo e nível por exemplar. Crie dois dragões iguais e evolua apenas um.",
+  "Forme uma órbita~Converta posições locais em pontos ao redor do avatar. Atualize apenas a apresentação no cliente e suavize pelo tempo decorrido.",
+  "Valide a equipe~O servidor confere posse, limite de vagas e ID único antes de ativar o bônus.",
+  "Reduza o custo~Atualize companheiros distantes com menor frequência. Compare o bônus de jogo e a distância visual antes e depois.",
+  "Um ID não ocupa duas vagas",
+  "Evolução é individual",
+  "A distância não altera o bônus",
+  "Inclua uma fusão que consome dois exemplares e tolera repetição do pedido."
+ ],
+ [
+  "Cozinha em equipe",
+  "Cooperação",
+  "58,89,130",
+  "Entregue receitas em dupla com prazo e bancadas compartilhadas.",
+  "Organize os pedidos~Crie três fichas com ingredientes e prazos distintos. Mostre qual entrou primeiro e qual vence primeiro.",
+  "Controle a bancada~Permita apenas uma ação em andamento por bancada. Reserve o ingrediente antes de iniciar o tempo de preparo.",
+  "Monte o prato~Compare quantidades por ingrediente. A ordem pode mudar, as quantidades precisam coincidir.",
+  "Sirva em dupla~Dois clientes tentam servir o mesmo prato. Desconte ingredientes e pontue uma única vez no servidor.",
+  "Prato incompleto é recusado",
+  "Prazo expirado não paga",
+  "Uma entrega gera um ponto",
+  "Crie uma receita com duas estações e um ingrediente substituto."
+ ],
+ [
+  "Descida gelada",
+  "Corrida",
+  "102,108,114",
+  "Desça uma montanha com prancha, curvas e impulso.",
+  "Construa a encosta~Crie três rampas com inclinações diferentes e uma região plana para medir a frenagem.",
+  "Leia a superfície~Trace um raio para baixo e use a normal para remover a componente perpendicular do avanço. Sem contato, preserve o movimento aéreo.",
+  "Controle a velocidade~Aplique aceleração tangente e resistência por tempo decorrido. Limite a curva para evitar mudança brusca na direção.",
+  "Compare percursos~Meça a chegada a 30 e 60 passos simulados com as mesmas entradas. Compare a distância de parada e ajuste o passo de integração.",
+  "Sem aderência no ar",
+  "Plano reduz velocidade",
+  "Fim da pista encerra a medição",
+  "Adicione gelo e neve com atritos diferentes no mesmo percurso."
+ ],
+ [
+  "Cesta no limite",
+  "Esporte",
+  "110,119,143",
+  "Lance uma bola em arco e conte apenas as cestas de cima para baixo.",
+  "Prepare o aro~Monte um alvo circular elevado e marque seu centro. Comece com bola sem colisão com o indicador de centro.",
+  "Calcule a parábola~Escolha um tempo de voo. Divida o deslocamento pelo tempo e subtraia metade do vetor de gravidade vezes o tempo para obter a velocidade inicial.",
+  "Conte apenas quedas~Compare as alturas anterior e atual com o plano do aro. Interpole o ponto de cruzamento e confira se o centro cabe no raio útil descontando o raio da bola.",
+  "Evite repetição~Registre o ID de cada lançamento no servidor. Uma bola que volta a cruzar o aro continua associada à mesma tentativa.",
+  "Subir pelo aro não pontua",
+  "Queda por fora falha",
+  "Uma tentativa vale uma cesta",
+  "Crie um aro móvel e estime sua posição no instante da chegada."
+ ],
+ [
+  "Último trem",
+  "Cooperação",
+  "93,206,209",
+  "Coordene embarque, viagem entre cenários e chegada de um grupo.",
+  "Prepare a estação~Monte três vagões e associe cada assento a uma vaga lógica. Reserve as vagas no servidor por jogador.",
+  "Feche o embarque~Ao vencer o prazo, congele a lista dos passageiros presentes. A chegada tardia pertence à próxima partida.",
+  "Separe viagem e dados~Simule uma mensagem com destino e ID da viagem. Guarde a lista autorizada no servidor. Use o projeto Expresso entre mundos antes de ligar dois places publicados.",
+  "Recupere a conexão~Simule uma pessoa ficando para trás. Reabra a tentativa dela até o prazo e preserve os registros de quem já chegou.",
+  "Não há dois ocupantes por assento",
+  "Atrasados aguardam o próximo trem",
+  "Retorno não recria viagem",
+  "Aceite passageiros em duas estações e reconcilie o manifesto no destino."
+ ]
+]
+const labChecks=[
+ [
+  "Caminhe entre as caixas sem perder a visão da arena.",
+  "Compare mirar no alvo e quatro studs à frente. O segundo acerta sempre? Mude a velocidade para descobrir.",
+  "Aumente o intervalo de simulação. Uma parede fina ainda deve interromper a flecha.",
+  "Compare os dois clientes. A mesma flecha precisa sumir no mesmo obstáculo."
+ ],
+ [
+  "Mude a resolução e confira se o ponto continua no centro.",
+  "Aproxime a câmera da quina até que os dois raios atinjam objetos diferentes.",
+  "Reenvie o mesmo pedido. O saldo deve cair uma única vez.",
+  "Interrompa a recarga trocando de ferramenta. Observe a ferramenta antiga e a nova."
+ ],
+ [
+  "Suspenda o chassi provisoriamente. A roda gira em torno do próprio centro?",
+  "Teste em linha reta antes de virar. Se o kart rodar no lugar, confira os eixos opostos.",
+  "Passe pelo terceiro portal antes do segundo. O índice esperado continua em dois.",
+  "Depois do retorno, atravesse o próximo portal e compare o tempo com uma volta válida."
+ ],
+ [
+  "Os dois cenários têm PlaceId diferentes e o mesmo GameId?",
+  "Examine as opções antes da viagem. Há apenas campos de apresentação autorizados?",
+  "Simule pacote ausente, pista desconhecida e versão antiga. Os três precisam do padrão.",
+  "Repita a entrada após uma falha. O mesmo prêmio continua com uma única concessão."
+ ],
+ [
+  "Após cruzar um canto, o inimigo mantém a velocidade?",
+  "Coloque dois inimigos a igual distância. Defina um desempate estável.",
+  "Confira os saldos dos dois participantes após a disputa.",
+  "Compare quantos inimigos chegam à saída com a mesma onda."
+ ],
+ [
+  "O alvo pode se esconder atrás da coluna?",
+  "Saia da marca antes do impacto e confira a vida.",
+  "Reduza a vida do chefe durante a preparação do ataque.",
+  "Repita o aviso final e leia o inventário dos participantes."
+ ],
+ [
+  "Marque a posição da bola antes e depois do gol.",
+  "Compare duas massas com a mesma carga.",
+  "Teste uma bola que passa por cima da trave.",
+  "Rode três lances sem reiniciar a sessão."
+ ],
+ [
+  "Consegue chegar ao fim sem alterar o salto padrão?",
+  "Compare posição do avatar em relação à plataforma nas duas extremidades.",
+  "Volte ao primeiro marco depois de alcançar o segundo.",
+  "Outra pessoa consegue reconhecer a rota alternativa?"
+ ],
+ [
+  "As quatro parcelas têm IDs diferentes?",
+  "O estágio muda mesmo com o painel fechado?",
+  "Tente colher a mesma parcela por dois clientes.",
+  "Compare horário real salvo e relógio simulado em sessões separadas."
+ ],
+ [
+  "Após dez segundos, localize cada caixa produzida.",
+  "Confirme que a fila nunca chega a seis.",
+  "A primeira caixa após a compra respeita o novo prazo?",
+  "A conta inclui também a caixa que ainda está dentro da prensa?"
+ ],
+ [
+  "A saída é visível com brilho reduzido?",
+  "Caminhe pela sala sem som e tente localizar a porta.",
+  "Mude de direção sem ser visto. A memória deve expirar.",
+  "A parede continua impedindo a detecção?"
+ ],
+ [
+  "Cada modelo possui um ID acessível ao servidor?",
+  "Equipar e remover o disfarce preserva a velocidade?",
+  "A tentativa atrás da parede foi rejeitada?",
+  "Conte as cópias antes e depois de três rodadas."
+ ],
+ [
+  "Registre a distância entre os portos.",
+  "Verifique os resultados de Dot para direções opostas.",
+  "Compare o percurso após cinco segundos em dois ritmos de atualização.",
+  "Tente reapresentar a mesma carga."
+ ],
+ [
+  "Teste uma coordenada negativa.",
+  "Acerte uma aresta e observe qual célula foi calculada.",
+  "Duas pessoas acertam o mesmo bloco. Há um minério?",
+  "Compare as peças instanciadas antes e depois de escavar."
+ ],
+ [
+  "Dois chamados no mesmo bairro são distinguíveis?",
+  "Simule duas aceitações e observe o responsável.",
+  "Vá primeiro ao hospital e confira se o serviço continua aberto.",
+  "O antigo responsável ainda consegue receber o prêmio?"
+ ],
+ [
+  "As zonas seguras permanecem acessíveis na maré alta?",
+  "Com três madeiras e nenhuma corda o estoque se mantém?",
+  "Um jogador que entra depois vê a altura correta?",
+  "O abrigo reaparece uma única vez?"
+ ],
+ [
+  "A linha de debug está fora da consulta?",
+  "Um disparo perpendicular volta pelo mesmo caminho?",
+  "Quantos segmentos existem com dois espelhos frente a frente?",
+  "Um giro sem contato interrompe a abertura?"
+ ],
+ [
+  "A montanha está fora das rotas?",
+  "Compare uma estrada de cinco casas com dois pântanos.",
+  "Duas unidades conseguem trocar de destino sem espera infinita?",
+  "Reabra o caminho. A unidade volta a responder?"
+ ],
+ [
+  "Cada estado tem uma duração observável?",
+  "Teste exatamente no limite escolhido e documente a decisão.",
+  "Dois impactos podem consumir a mesma defesa?",
+  "A nova vida ainda exibe o aviso do golpe anterior?"
+ ],
+ [
+  "Só o dragão escolhido sobe de nível?",
+  "As criaturas acompanham uma volta completa do avatar?",
+  "O mesmo ID pode conceder dois bônus?",
+  "Compare a frequência e o estado depois de afastar a câmera."
+ ],
+ [
+  "O pedido mais antigo também é o mais urgente?",
+  "O ingrediente fica indisponível durante o preparo?",
+  "Teste excesso de um ingrediente correto.",
+  "A recusa mantém o segundo prato disponível?"
+ ],
+ [
+  "Há espaço para parar antes da próxima rampa?",
+  "O vetor de movimento é perpendicular à normal?",
+  "A prancha mantém o sentido ao sair do chão?",
+  "Compare o erro em studs por segundo."
+ ],
+ [
+  "Marque a altura exata do plano do aro.",
+  "Compare a previsão com uma bola sem obstáculos.",
+  "Uma passagem de baixo para cima continua sem pontos?",
+  "Duas bolas distintas podem pontuar na mesma jogada?"
+ ],
+ [
+  "Tente reservar dois lugares para a mesma pessoa.",
+  "Uma entrada atrasada altera a lista congelada?",
+  "Um nome de destino inventado permite embarcar?",
+  "O tempo de reserva expira para quem não chegou?"
+ ]
+]
+const missions=[
+ [
+  "Sala de fuga",
+  "Segunda placa e ativação única",
+  "Troque uma placa por uma alavanca e preserve a regra da porta.",
+  "A placa removida não atua e duas ativações seguidas não duplicam a abertura."
+ ],
+ [
+  "Torre de sobrevivência",
+  "Estado, coleta e reinício",
+  "Uma semana depois, crie um passe de balsa com duas viagens.",
+  "Contatos no mesmo embarque descontam uma vez. Saldos 1, 0 e 0. O terceiro embarque é recusado. Reiniciar restaura 2."
+ ],
+ [
+  "Labirinto",
+  "Rotas e custo de busca",
+  "Resolva um mapa inédito em que um atalho exige uma chave. Depois mude o custo das passagens.",
+  "Mostre rota válida, ausência de rota e justificativa de custo. Retome a versão ponderada depois da 185."
+ ],
+ [
+  "Arena de desastres",
+  "Ciclo de vida e eventos",
+  "Reinicie durante uma contagem ativa e altere a sala de destino.",
+  "Após dez reinícios o evento antigo não afeta a sala nova. Cada toque válido gera um efeito."
+ ],
+ [
+  "Física",
+  "Direção, reflexão e tempo",
+  "Construa um sensor que resgata alvos à vista.",
+  "Alvo oculto rende zero. Cada alvo visível rende um ponto por rodada a 30 e 60 passos por segundo."
+ ],
+ [
+  "Cooperação",
+  "Decisão do servidor",
+  "Crie um revezamento com passagem de bastão sem indicar qual API usar.",
+  "Três clientes disputam a posse. Há um portador, uma pontuação e estado correto na reconexão."
+ ],
+ [
+  "Movimento e poderes",
+  "Entradas e apresentação",
+  "Troque o dispositivo de entrada durante a recarga de um poder.",
+  "A recarga não reinicia. A ação funciona sem mouse e seu resultado é compreensível sem áudio."
+ ],
+ [
+  "Expedição",
+  "IA e regras de jogo",
+  "Crie um chefe inédito cuja segunda fase interrompe um golpe pendente.",
+  "O golpe cancelado não causa dano. A transição e o prêmio ocorrem uma vez."
+ ],
+ [
+  "RPG persistente",
+  "Dados e recuperação",
+  "Em perfis fictícios, interrompa a venda de um item após o débito.",
+  "Duas retomadas preservam a soma dos saldos e um único dono. A sessão antiga não consegue salvar por cima."
+ ],
+ [
+  "Sistema legado",
+  "Manutenção e trabalho em equipe",
+  "Entregue ao aluno um módulo que ele nunca viu com falha de duplicação.",
+  "Outro leitor reproduz a falha antes, executa a regressão depois e sabe desfazer a alteração."
+ ],
+ [
+  "Lançamento",
+  "Diagnóstico e desempenho",
+  "Investigue uma cena lenta sem indicação da causa.",
+  "Capture no mesmo dispositivo, câmera e carga. Compare p95, memória e comportamento com meta fixada antes do ajuste."
+ ],
+ [
+  "Jogo autoral",
+  "Integração e mudança",
+  "Escolha uma mecânica por observação, reconstrua suas regras em um projeto original e receba uma mudança inédita após a entrega.",
+  "Demonstre uma partida completa, uma falha recuperada, compatibilidade de dados e revisão independente de código."
+ ]
+]
+const pictures=[
+ "assets/campus/d0a5133f1a7584e0.webp",
+ "assets/campus/bab38df389967b70.webp",
+ "assets/campus/03214bf58ed980e6.webp",
+ "assets/campus/e867298c8ef40aff.webp",
+ "assets/campus/ab681f79792fb34d.webp",
+ "assets/campus/4e7e28ded5a0df28.webp",
+ "assets/campus/d2dd9fa788dd4906.webp",
+ "assets/campus/0e04de0fa713cbdd.webp",
+ "assets/campus/a6bc23a9f2d1ea82.webp",
+ "assets/campus/6ff356694f52ebef.webp",
+ "assets/campus/4e0700bf894398ea.webp",
+ "assets/campus/1a2ea94993108afd.webp",
+ "assets/campus/8908063f388f121f.webp",
+ "assets/campus/7fd6eba3e72e6e95.webp",
+ "assets/campus/80ef7be05e942ea8.webp",
+ "assets/campus/7dc8499029f94326.webp",
+ "assets/campus/f360fe0abea3052c.webp",
+ "assets/campus/4a5f3253ba59be1a.webp",
+ "assets/campus/7a9a36099802a6c1.webp",
+ "assets/campus/3a6889fd0b17929f.webp",
+ "assets/campus/91fbb516ea8cbaa0.webp",
+ "assets/campus/23456df38b1bce2a.webp",
+ "assets/campus/a246b3983a4b56f3.webp",
+ "assets/campus/8b82d55db60659f3.webp"
+]
+const independent=[
+ "Crie uma janela que permita enxergar o outro lado e ainda bloqueie a passagem. Explique as duas propriedades responsáveis.",
+ "O vendedor agora devolve moedas por um item. Impeça uma segunda devolução do mesmo item.",
+ "Mude o cofre para aceitar duas chaves diferentes. A trava de tentativas ainda deve funcionar.",
+ "Mude o acionador para uma alavanca sem duplicar a abertura. A placa antiga fica inativa.",
+ "Faça uma cura que respeite a vida máxima usando a mesma ideia de limitar o dano.",
+ "Comece outra rodada no meio da queda. O aviso antigo deve perder a validade.",
+ "Transforme a mochila numa fila de embarque. Retire um passageiro do meio preservando a ordem.",
+ "Duas receitas disputam o último minério. Justifique por que apenas uma pode ser aceita.",
+ "Acrescente uma arma que não possui munição. O restante do catálogo deve continuar válido em modo estrito.",
+ "Um jogador desiste no meio da fila. Compare remover pelo ID com procurar pelo nome.",
+ "Uma porta só abre depois de coletar uma chave. Revisitar a sala com a chave pode liberar outro caminho.",
+ "Compare duas peças de armadura com a mesma definição e durabilidades distintas.",
+ "Gere duas salas com nomes iguais em andares diferentes. Remova somente a mais antiga.",
+ "Transfira a tag de uma porta para outra durante a rodada. Confira se a antiga parou de reagir.",
+ "Pause a contagem por cinco segundos. O retorno deve preservar o tempo restante.",
+ "Dois eventos tentam anunciar o vencedor. Mostre em qual transição a segunda decisão foi ignorada.",
+ "Faça o sensor perder a visão quando o alvo cruza atrás de uma coluna.",
+ "Altere o pivô de um modelo e preserve a posição de embarque no início e no fim do percurso.",
+ "Troque a massa e conserve o alcance do lançamento. Identifique o que precisou mudar.",
+ "Insira um segundo espelho e imponha um limite total de percurso.",
+ "Mantenha a equipe ao renascer, mas limpe os pontos temporários da vida anterior.",
+ "Atrase a primeira confirmação até depois da segunda. A interface não deve retroceder.",
+ "Faça o mesmo prêmio chegar duas vezes em ordens diferentes e reconcilie o inventário.",
+ "Interrompa a sessão do portador da bandeira. Defina como a partida continua.",
+ "Reinicie o avatar no meio da transformação e mostre que o estado anterior foi descartado.",
+ "Alterne toque e controle durante a recarga sem iniciar outra ação.",
+ "Troque a ordem dos itens com o painel aberto e preserve o foco no mesmo exemplar.",
+ "Desative áudio e partículas. Outra pessoa ainda precisa reconhecer o início e o fim do efeito.",
+ "Mude a chance de um prêmio e estime a nova distribuição antes de sortear.",
+ "Introduza uma interrupção no último instante da preparação e confira se houve dano indevido.",
+ "Bloqueie o corredor depois de o guardião iniciar a rota. Meça quantas vezes recalculou.",
+ "Acrescente uma missão opcional e mostre que o caminho obrigatório ainda pode ser concluído.",
+ "Carregue uma versão antiga do inventário com um ID desconhecido. Preserve os itens válidos.",
+ "Interrompa uma gravação e faça a sessão antiga tentar sobrescrever o progresso recuperado.",
+ "Simule uma vaga expirada enquanto o jogador já está viajando. Defina uma saída recuperável.",
+ "O serviço devolve sucesso, mas omite o preço. Preserve a última resposta válida sem permitir cobrança incerta.",
+ "Uma torre agora ocupa duas células. Mostre que falhar na segunda deixa a primeira livre.",
+ "Entregue o cálculo de combate para outra pessoa alterar sem precisar carregar a cena.",
+ "Reproduza um erro intermitente com a menor sequência possível. Mostre um caso que falhava antes e passa depois.",
+ "Peça a alguém para mudar uma regra usando apenas a documentação e desfazer a alteração.",
+ "Escolha o gargalo antes de editar. Compare o mesmo trecho nas duas versões e procure regressões.",
+ "Faça o jogador retornar a uma região descarregada. Os componentes devem ser ligados uma só vez.",
+ "Ensaie uma reversão com uma cópia de perfil criada pela versão mais recente.",
+ "Simule o encerramento de um evento com uma recompensa pendente. Explique o sinal que confirmaria a recuperação.",
+ "Apresente a menor cena que pode refutar sua ideia. Registre o que faria abandonar a hipótese.",
+ "Observe uma partida sem explicar os comandos. Corrija a primeira dificuldade que bloqueia o progresso.",
+ "Peça a alguém para reproduzir um defeito seguindo apenas o seu relato. Compare o resultado nas duas versões.",
+ "Receba uma mudança de regra de outra pessoa e entregue um exemplo antigo que continua funcionando.",
+ "Troque o formato de uma expressão sem alterar o resultado das regras já salvas.",
+ "Mude o gerador de decoração. A geografia de sementes antigas deve permanecer estável.",
+ "Faça o chefe mudar de fase com um grupo de agentes fora do campo de visão.",
+ "Simule confirmações antigas e verifique se o histórico de comandos tem limite.",
+ "Execute a inspeção em dois modelos de mesmo nome. Uma correção deve poder ser desfeita em lote.",
+ "Mude o idioma mantendo o foco e o estado da janela.",
+ "Recupere uma entrega fictícia que foi gravada sem que a confirmação chegasse.",
+ "Compare duas versões da cena sob a mesma câmera e identifique uma regressão visual que impede a troca."
+]
+const labNotes={
+1:[
+'<h2>Primeiro protótipo</h2><p>Use uma Part ancorada como alvo. Faça X variar de −12 a 12 e mantenha Z constante. Inverta a velocidade nas bordas. Um alvo com caminho conhecido facilita descobrir se o erro está na mira ou na simulação.</p>',
+'<h2>Do cursor ao chão</h2><p>Em <code>ScreenPointToRay</code>, passe as coordenadas do cursor na tela. Guarde origem e direção do raio. Para atingir a altura Y do disparo, calcule <code>t = (altura - origem.Y) / direcao.Y</code>. Se a direção vertical estiver perto de zero ou t for negativo, ignore essa mira. O ponto procurado é origem mais direção vezes t.</p>',
+'<h2>Um passo de cada vez</h2><p>Em 0,05 segundo, a 60 studs por segundo, a flecha avança 3 studs. Passe esse deslocamento inteiro como terceiro argumento de <code>workspace:Spherecast</code>. Use a posição anterior e raio de 0,5 stud nos dois primeiros. Reduza o último passo para caber no alcance restante. Uma colisão encerra a consulta daquele projétil.</p>',
+'<h2>Um disparo, três direções</h2><p>Use a direção aceita como centro. Gire duas cópias em torno de Y com ângulos de −12° e +12°. Converta graus com <code>math.rad</code>. Compare a distância entre as flechas perto e longe da origem.</p><a class="link" href="https://create.roblox.com/docs/pt-br/workspace/raycasting">Consultas por raio ↗</a>'],
+2:[
+'<h2>Alinhe a interface</h2><p>Defina CameraMode do jogador como LockFirstPerson. Faça o centro da mira coincidir com o centro da área usada pelo raio. Se usar coordenadas de tela com a barra superior, confira a diferença entre ScreenPointToRay e ViewportPointToRay.</p>',
+'<h2>De onde veio o acerto?</h2><p>Use <code>Saida.WorldPosition</code> para a origem. Subtraia essa posição do ponto de mira para obter o deslocamento. Se a câmera aponta para a placa mas o segundo raio encontra a caixa, a caixa recebe o impacto.</p>',
+'<h2>Um disparo a cada 200 ms</h2><p>Guarde o último instante aceito por jogador. Compare com o relógio do servidor. Pedidos em 0, 0,05 e 0,21 segundo devem consumir duas cargas. Um pedido recusado deixa o relógio anterior intacto.</p>',
+'<h2>Uma ferramenta por vida</h2><p>Conecte Activated uma vez quando a ferramenta for preparada. Ao desequipar, invalide a tentativa pendente. Faça três ciclos de equipar e guardar antes de disparar para detectar conexões duplicadas.</p>'],
+3:[
+'<h2>Roda presa?</h2><p>Confira se as setas dos Attachments apontam ao longo do eixo da roda. Deixe folga entre o pneu e o chassi. Se o cubo girar e a roda não, examine quais peças pertencem à mesma montagem.</p>',
+'<h2>Da roda para a pista</h2><p>Sem deslizamento, uma roda de raio 2 girando a 10 radianos por segundo percorre cerca de 20 studs por segundo. Meça uma reta de 100 studs e compare o tempo real com cinco segundos depois de acelerar.</p>',
+'<h2>Sentido da passagem</h2><p>Subtraia a posição anterior da atual. Se o produto escalar desse vetor com LookVector do portal for negativo, a travessia foi no sentido contrário. Confira para onde cada portal aponta no Studio.</p>',
+'<h2>Um fantasma sem física</h2><p>Registre tempo e CFrame a intervalos regulares. Para um instante entre duas amostras, calcule a fração do intervalo já transcorrida e use Lerp. A cópia é só visual e não deve acionar portais.</p>'],
+4:[
+'<h2>O que atravessa o portal?</h2><p>Imagine dois arquivos de mapa que consultam o mesmo perfil. O bilhete da viagem leva a pista desejada. O saldo fica no perfil. Ao montar um ensaio local, passe uma tabela à função que escolhe a pista. Ela deve funcionar sem acessar a rede.</p>',
+'<h2>Dentro do Script do lobby</h2><p>Crie a variável <code>opcoes</code> com <code>Instance.new("TeleportOptions")</code>. Para visualizar o formato, use uma pista de teste.</p><p><code>opcoes:SetTeleportData({versao = 1, pista = "Deserto"})</code></p><p>Crie uma função de envio e faça nela a chamada <code>servico:TeleportAsync(idDestino, {jogador}, opcoes)</code>. Aqui, servico é TeleportService e idDestino é o número do place da corrida. Passe a função de envio a pcall. Se o retorno indicar falha, desmarque a espera e mostre a opção de tentar novamente.</p>',
+'<h2>Dentro do Script da corrida</h2><p>Guarde o resultado de <code>jogador:GetJoinData()</code> em chegada. O pacote fica em <code>chegada.TeleportData</code>. Para o ensaio local, substitua chegada por uma tabela de teste com os mesmos campos. Aceite Deserto e Floresta. Experimente Deserto, Lua e uma entrada sem pacote. Com Floresta como padrão, os resultados são Deserto, Floresta e Floresta.</p>',
+'<h2>Antes de publicar</h2><p>Simule a falha da gravação antes de sair. A viagem deve aguardar. Se a gravação funcionar e o teleporte falhar depois, reconcilie a sessão de origem antes de liberar novas compras. Nunca trate um erro de leitura como saldo zero.</p><p><a class="link" href="https://create.roblox.com/docs/pt-br/projects/teleport">Teleporte entre places ↗</a> · <a class="link" href="https://create.roblox.com/docs/pt-br/cloud-services/data-stores">Dados persistentes ↗</a></p>']
+}
+let genre='Todos',projectQuery=''
+const labState=(id)=>journal['lab'+id]||{}
+function saveLab(id,field,value){
+ const next={...labState(id),[field]:value}
+ if(field!=='review' && next.review)next.stale=true
+ if(field==='review')next.stale=false
+ writeNote('lab'+id,next)
+}
+function level(id){
+ const v=labState(id)
+ if(![0,1,2].every(i=>v['pass'+i])||!v.evidence?.trim())return v.step||v.evidence||v.pass0||v.pass1||v.pass2?'Em prática':'Começar'
+ if(!v.solo)return 'Com roteiro'
+ if(!v.change?.trim())return 'Sem roteiro'
+ return !v.stale&&v.review?.trim()?'Revisão registrada':'Adaptado'
+}
+function catalogGames(){
+ app.innerHTML='<section class="labs"><div class="labhead"><h1 tabindex="-1">Projetos</h1><a class="link" href="#/portfolio">Meu portfólio '+ic('arrow')+'</a></div><p class="subLab">Escolha uma mecânica e construa no Roblox Studio. Cada projeto tem quatro etapas e uma mudança de regra.</p><div class="labfilters"><input type="search" aria-label="Buscar projeto" placeholder="Buscar jogo ou mecânica"><select aria-label="Filtrar por gênero">'+['Todos',...new Set(games.map(g=>g[1]))].map(x=>'<option value="'+x+'">'+(x==='Todos'?'Todos os gêneros':x)+'</option>').join('')+'</select></div><div class="labgrid"></div></section>'
+ const input=app.querySelector('input'),select=app.querySelector('select')
+ input.value=projectQuery;select.value=genre
+ function update(){
+  const matches=games.map(([name,type,refs,goal],i)=>{
+   if(genre!=='Todos'&&type!==genre||!norm([name,type,goal,i===0?'skillshot moba':i===3?'teleport dados lobby':i===4?'tower defense':''].join(' ')).includes(norm(projectQuery.trim())))return ''
+   return '<a class="gamecard" href="#/projeto/'+(i+1)+'"><img loading="lazy" alt="" src="'+pictures[i]+'"><div><span>'+type+'</span><h2>'+name+'</h2><p>'+goal+'</p><strong>'+level(i+1)+' '+ic('arrow')+'</strong></div></a>'
+  }).join('')
+  app.querySelector('.labgrid').innerHTML=matches||'<p role="status">Nenhum projeto encontrado. Troque o gênero ou a busca.</p>'
+ }
+ input.oninput=()=>{projectQuery=input.value;update()}
+ select.onchange=()=>{genre=select.value;update()}
+ update()
+}
+function bookFields(id,checks){
+ const v=labState(id)
+ const box=(field,text)=>'<label><input type="checkbox" data-field="'+field+'" '+(v[field]?'checked':'')+'> '+text+'</label>'
+ const note=(field,text)=>'<label>'+text+'<textarea maxlength="1400" rows="2" data-field="'+field+'">'+escapeLuau(v[field]||'')+'</textarea></label>'
+ return '<div class="evidence" data-evidence="'+id+'"><h3>Minha demonstração</h3><p>Registre o que você conseguiu reproduzir no Studio. Os dados ficam neste navegador, separados dos XP.</p>'+checks.map((x,i)=>box('pass'+i,x)).join('')+note('evidence','Como reproduzir e qual foi o resultado?')+box('solo','Consegui refazer sem seguir o roteiro')+note('change','Qual regra mudei e o que precisei adaptar?')+note('review','Revisão por outra pessoa · o que ela reproduziu e sugeriu?')+'<strong role="status">'+level(id)+'</strong><p>Para registrar revisão, conclua os três critérios, descreva o resultado, a tentativa independente, a adaptação e o retorno de outra pessoa. Alterar uma evidência anterior pede nova revisão.</p></div>'
+}
+document.addEventListener('input',e=>{
+ const field=e.target.dataset.field,el=e.target.closest('[data-evidence]')
+ if(!field||!el)return
+ const id=el.dataset.evidence
+ saveLab(id,field,e.target.type==='checkbox'?e.target.checked:e.target.value)
+
+ el.querySelector('[role=status]').textContent=level(id)
+})
+function labPortfolio(){
+ const row=(id,title,href)=>'<a href="'+href+'"><b>'+title+'</b><span>'+level(id)+'</span></a>'
+ app.innerHTML='<section class="labs portfolioLab"><a class="link" href="#/projetos">← Projetos</a><h1 tabindex="-1">Meu portfólio</h1><p>Os XP contam aulas concluídas. Aqui você acompanha o que já construiu, adaptou e apresentou. Os registros são pessoais, sem certificação automática.</p><h2>Desafios das fases</h2>'+missions.map(([title],i)=>row("f"+i,title,'#/desafio/'+(i+1))).join('')+'<h2>Jogos</h2>'+games.map((g,i)=>row(i+1,g[0],'#/projeto/'+(i+1)+'/5')).join('')+'</section>'
+}
+function phaseLab(i){
+ const [name,base,goal,criteria]=missions[i]
+ const id='f'+i
+ app.innerHTML='<article class="labs gamepage"><a href="#/portfolio" class="link">← Meu portfólio</a><p class="kicker">Fase '+pad(i+1)+' · Sem roteiro</p><h1 tabindex="-1">'+name+'</h1><p>'+goal+'</p><h2>O que demonstrar</h2><p>'+criteria+'</p><details><summary>Preciso de uma referência</summary><p>Registre primeiro onde travou. Volte ao projeto da '+linkLesson(24*(i+1))+' e procure a parte sobre '+base.toLowerCase()+'. Depois feche o roteiro e repita com uma condição diferente.</p></details>'+bookFields(id,['Reproduzi o resultado descrito acima','Demonstrei também uma tentativa que deve falhar','Refiz a demonstração após reiniciar'])+'</article>'
+}
+function linkLesson(n){return '<a class="link" href="#/aula/'+n+'">Aula '+n+'</a>'}
+function gamePage(i,part){
+ const g=games[i],id=i+1,root='#/projeto/'+id+'/'
+ const step=Number.isInteger(part)&&part>=1&&part<=5?part:labState(id).step||1
+ if(labState(id).step!==step)writeNote('lab'+id,{...labState(id),step})
+ const [title,copy]=step===5?['Mude a regra',g[11]]:g[step+3].split('~')
+ const refs=g[2].split(',').map(linkLesson).join(' · ')
+ const details=labNotes[id]?.[step-1]||''
+ const text=copy.split(/(?<=\.) (?=[A-ZÁÉÍÓÚ])/)
+ const body=text.reduce((x,t,j)=>x+(j%2===0?'<p>':' ')+t+(j%2||j===text.length-1?'</p>':''),'')
+ app.innerHTML='<article class="labs gamepage"><div class="labhead"><a class="link" href="#/projetos">← Projetos</a><a class="link" href="#/portfolio">Meu portfólio</a></div><img class="gamecover" src="'+pictures[i]+'" alt=""><div class="kicker">'+g[1]+' · '+g[0]+'</div><h1 tabindex="-1">'+title+'</h1><div class="labsteps">'+[1,2,3,4,5].map(n=>'<a href="'+root+n+'" aria-label="'+(n===5?'Demonstração':'Etapa '+n)+'" '+(n===step?'aria-current="step"':'')+'>'+ (n===5?'Entrega':n)+'</a>').join('')+'</div>'+body+details+(step===5?bookFields(id,g.slice(8,11)):'<details><summary>Antes de avançar</summary><p>'+labChecks[i][step-1]+'</p><p>Revisar · '+refs+'</p></details>')+'<div class="labhead">'+(step>1?'<a href="'+root+(step-1)+'">← Voltar</a>':'<span></span>')+'<a class="btn" href="'+(step===5?'#/portfolio':root+(step+1))+'">'+(step===5?'Ver portfólio':step===4?'Minha entrega':'Próxima etapa')+' '+ic('arrow')+'</a></div></article>'
+}
 function route(){
 if(award.open)award.close()
 quiet5=false;document.body.classList.remove('quiet5')
 let h=location.hash.replace(/^#\/?/,'').split('/'),k=h[0],n=+h[1]-1
 if(/^f\d+$/.test(k)){n=+k.slice(1)-1;k='f'}
 page=(k==='aula'&&Number.isInteger(n)&&n>=0&&n<336)?'aula':k==='aulas'||k==='f'?'aulas':'home'
-document.body.classList.toggle('hub',page!=='aula');document.body.classList.toggle('five',page==='aula');$('nav').innerHTML='<a href="#/" class="'+(page==='home'?'on':'')+'">'+ic('home')+'Início</a><a href="#/aulas" class="'+(page!=='home'?'on':'')+'">'+ic('book')+'Aulas</a>'
-display5();if(page==='home')home();else if(page==='aulas'){phase=k==='f'&&Number.isInteger(n)&&n>=0&&n<13?n:-1;filter='Todas';query='';defaultModules();library()}else{reader(n)}
+if(['projetos','portfolio','desafio','projeto'].includes(k))page='labs'
+ document.body.classList.toggle('hub',page!=='aula');document.body.classList.toggle('five',page==='aula');$('nav').innerHTML='<a href="#/" class="'+(page==='home'?'on':'')+'">'+ic('home')+'Início</a><a href="#/aulas" class="'+(page==='aula'||page==='aulas'?'on':'')+'">'+ic('book')+'Aulas</a><a href="#/projetos" class="'+(page==='labs'?'on':'')+'">Projetos</a>'
+display5()
+if(page==='labs'){
+ $('nav').querySelector('.on')?.setAttribute('aria-current','page')
+ window.onresize=null
+ if(k==='projeto'&&games[n])gamePage(n,Number(h[2]))
+ else if(k==='portfolio')labPortfolio()
+ else if(k==='desafio'&&missions[n])phaseLab(n)
+ else catalogGames()
+ document.title='Luau Campus • '+app.querySelector('h1').textContent
+ app.querySelector('h1').focus({preventScroll:true})
+ window.scrollTo(0,0)
+ return
+}
+if(page==='home')home();else if(page==='aulas'){phase=k==='f'&&Number.isInteger(n)&&n>=0&&n<13?n:-1;filter='Todas';query='';defaultModules();library()}else{reader(n)}
 document.title='Luau Campus • '+(page==='home'?'Início':page==='aulas'?'Aulas':nameOf(n));window.scrollTo(0,0)
 if(page==='aulas')locateLesson()
 if(page==='aula'){const h=app.querySelector('h1');h.tabIndex=-1;h.focus({preventScroll:true})}}

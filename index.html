@@ -369,6 +369,54 @@ html:has(#award[open]){overflow:hidden}
 #text5 .teacher{border-inline-start:3px solid var(--red);margin:1.45em 0;padding:0 0 0 1em;overflow-wrap:anywhere}
 #text5 .teacher h2{font-size:1.05em;line-height:1.38;letter-spacing:-.02em;margin:0 0 .5em}
 #text5 .teacher p{margin:0;color:inherit}
+.labs{width:min(100%,1080px);margin:34px auto 80px;font-size:var(--size);line-height:1.65;overflow-wrap:anywhere}
+.labs h1,.labs h2,.labs h3{line-height:1.2;letter-spacing:-.035em;margin:.55em 0}
+.labs h1{font-size:clamp(30px,4vw,46px)}
+.labs h2{font-size:1.34em;margin-top:1.4em}
+.labs p{margin:.9em 0}
+.labs .subLab{color:var(--grey);max-width:65ch}
+.labhead,.labfilters,.portfolioLab>a:not(.link){display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.labfilters{margin:24px 0 30px}
+.labfilters input,.labfilters select,.labs textarea{font:inherit;background:var(--bg);color:var(--ink);padding:12px 16px;border:1px solid var(--line);box-shadow:var(--in);border-radius:14px;min-width:0;max-width:100%}
+.labfilters input{flex:1 1 300px}
+.labgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:26px}
+.gamecard{display:flex;flex-direction:column;border-radius:20px;box-shadow:var(--sm);background:var(--light);overflow:hidden;min-width:0;color:var(--ink);text-decoration:none}
+.gamecard img,.gamecover{display:block;width:100%;aspect-ratio:4/1;object-fit:cover}
+.gamecard>div{padding:18px 21px;display:flex;flex-direction:column;flex:1}
+.gamecard span,.gamecard strong,.portfolioLab span{color:var(--red);font-size:.84em;font-weight:750}
+.gamecard h2{margin:6px 0}
+.gamecard p{margin:4px 0 18px;color:var(--grey);font-size:.94em;flex:1}
+.gamecard:hover h2,.portfolioLab a:hover{color:var(--red)}
+.gamepage,.portfolioLab{max-width:740px}
+.gamepage .labhead{margin:26px 0}
+.gamecover{border-radius:18px;margin-bottom:20px}
+.labsteps{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0}
+.labsteps a{display:grid;place-items:center;font-weight:750;min-width:42px;padding:8px 12px;border-radius:14px;background:var(--light);color:var(--ink);box-shadow:var(--sm)}
+.labsteps a[aria-current]{background:#b1352a;color:white}
+.labs code{color:var(--red);font-size:.93em;white-space:normal}
+.labs details,.evidence,.portfolioLab>a:not(.link){border-top:1px solid var(--line);padding:15px 0;margin:12px 0}
+.labs details summary{color:var(--red);cursor:pointer}
+.labs label{display:block;margin:15px 0}
+.labs input[type=checkbox]{width:1.15em;height:1.15em;accent-color:var(--red)}
+.labs textarea{display:block;width:100%;margin-top:8px}
+.labs .evidence p{color:var(--grey);font-size:.9em}
+.labs strong[role]{color:var(--green)}
+.labs a:focus-visible,.labs input:focus-visible,.labs select:focus-visible,.labs textarea:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+#text5 a.phaseChallenge{display:block;color:var(--red);font-weight:750;margin:1.2em 0}
+@media(max-width:1050px){body header #nav a{padding:10px 12px;gap:5px}body header #nav svg{display:none}}
+@media(max-width:520px){body header #nav a{padding:9px 4px;font-size:14px}body header #nav{gap:2px}.labs{margin-top:16px}.labsteps{gap:6px}.labsteps a{min-width:37px;padding:7px 10px}.labfilters select{width:100%}}
+
+.labs h1[tabindex="-1"]:focus{outline:none}
+@media(min-width:700px){.hub .labs .labfilters select{width:245px}.hub .labs .labfilters input{width:auto}}
+.gamepage .labhead a{max-width:100%}
+.labs .labhead .link{font-size:.94em}
+.labs .evidence input[type=checkbox]{flex-shrink:0}
+.labs .evidence label:has(input){display:flex;gap:.7em;align-items:baseline}
+.labs .evidence input[type=checkbox]{margin:0}
+.labs .labsteps a{white-space:nowrap}
+.labs .labsteps{font-size:min(1em,18px)}
+.labs .labfilters{margin-top:18px}
+.labs .gamecover{box-shadow:var(--sm)}
 </style><template id="studentPic"><img alt="" class="student" src="assets/campus/97438b066924a2f2.png"></template><!--Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
