@@ -438,6 +438,17 @@ html:has(#award[open]){overflow:hidden}
 .labs.gamepage details:is(.tip,.log,.log+details)>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0}
 .labs.gamepage details:is(.tip,.log,.log+details)>summary::after{content:'+';font-size:1.25em}
 .labs.gamepage details[open]:is(.tip,.log,.log+details)>summary::after{content:'−'}
+.labs .gradLink{display:flex;align-items:center;justify-content:space-between;gap:8px 18px;flex-wrap:wrap;padding:16px 20px;margin:22px 0;border-radius:16px;color:var(--ink);background:var(--light);box-shadow:var(--sm);text-decoration:none}
+.labs .gradLink span,.gradMeter{font-size:.88em;font-weight:700;color:var(--red)}
+.labs .labfilters{gap:12px;justify-content:flex-start}
+.labs .labfilters label{cursor:pointer;font-size:.9em}
+.labs .labfilters input[type=checkbox]{accent-color:var(--red);width:18px;height:18px;vertical-align:middle}
+.graduation .record,.graduation label,.graduation input[type=text],.graduation input:not([type]){display:block;margin:16px 0}
+.graduation input:not([type]){background:var(--light);border-radius:12px;padding:12px;color:var(--ink);font:inherit;width:100%;border:1px solid var(--line)}
+.graduation .record summary{line-height:1.5}
+.graduation textarea{margin-bottom:16px}
+.graduation button:disabled{opacity:.6;cursor:default}
+@media(max-width:560px){.labs .labfilters select{width:100%}}
 </style><template id="studentPic"><img alt="" class="student" src="assets/campus/97438b066924a2f2.png"></template><!--Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.

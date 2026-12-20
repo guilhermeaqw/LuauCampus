@@ -535,6 +535,7 @@ return content
 
 const xpRate=100
 function nextClass(n){
+ if(n===287&&!gradPending().length)return {href:'#/graduacao',label:'Ver graduação',name:'Seu jogo, da ideia à estreia'}
  if(n===287)return {href:'#/aulas',label:'Ver grade completa',name:'Projetos e especializações'}
  if(n===269&&elective<0)return {href:'#/f/13',label:'Escolher trilha',name:'Especializações'}
  const i=n===269?elective*6:n>=288&&n%6===5?270:n+1
@@ -817,7 +818,7 @@ try{journal=JSON.parse(localStorage.getItem('campus.practice.v1')||'{}')||{}}cat
 function writeNote(k,v){
  journal[k]=v
  try{localStorage.setItem('campus.practice.v1',JSON.stringify(journal))}
- catch{say5('Sem armazenamento. Anotações disponíveis apenas nesta sessão.');if($('note'))$('note').textContent='As anotações não foram salvas no navegador.'}
+ catch{if($('live5'))say5('Sem armazenamento. Anotações disponíveis apenas nesta sessão.');if($('note'))$('note').textContent='As anotações não foram salvas no navegador.'}
 }
 function noteField(k,label){
  return '<label>'+label+'<textarea rows="2" maxlength="1600" data-input="note" data-note="'+k+'">'+escapeLuau(journal[k]||'')+'</textarea></label>'
@@ -5553,7 +5554,8 @@ function renderFive(k=step5,moving=false){
  const extension=delivery?'<details><summary>Agora tente sem roteiro</summary>'+para(independent[mid(activeLesson)])+para('Guarde uma primeira tentativa antes de consultar as pistas. Reproduza o caso depois de reiniciar e explique o que mudou.')+'</details>':''
  const phaseLink=delivery&&number<=288&&number%24===0?'<a class="phaseChallenge" href="#/desafio/'+(number/24)+'">Desafio da fase · '+missions[number/24-1][0]+' →</a>':''
  const more=step5===3?projectOrder.filter(i=>requirements[i].includes(number)&&!missing(i).length).map(i=>'<a class="phaseChallenge" href="#/projeto/'+(i+1)+'">Projeto · '+games[i][0]+' →</a>').join(''):''
- const body=teach(number,step5,lessonBody)+extension+phaseLink+more+(phaseTwo[number]&&number%6===0&&step5===3?logbook(number):''),yes=done.has(activeLesson),pos=step5+1
+ const gradAction=number>=265&&number<=288&&step5===3?'<a class="phaseChallenge" href="#/graduacao">Projeto de graduação · Meu jogo →</a>':''
+ const body=teach(number,step5,lessonBody)+extension+phaseLink+more+gradAction+(phaseTwo[number]&&number%6===0&&step5===3?logbook(number):''),yes=done.has(activeLesson),pos=step5+1
  app.innerHTML='<div id="rail5"><button class="mobile5" aria-controls="fiveMenu" aria-expanded="false" data-click="this15">'+lessonName+' <small>Etapa '+pos+'/4 ▾</small></button><div class="desk5"><div class="label5">Aula '+pad(number)+'</div><p class="lessonname">'+lessonName+'</p><div class="progress5"><span>Etapa atual</span><span>'+pos+' de 4</span></div></div><div class="bar5" aria-hidden="true"><div style="width:'+pos*25+'%"></div></div><div id="fiveMenu" class="steps5" role="navigation" aria-label="Etapas da aula">'+parts.map((part,i)=>'<button '+(i===step5?'aria-current="step"':'')+' data-click="step" data-step="'+i+'"><span>'+(i+1)+'</span>'+part[0]+'</button>').join('')+'</div><div class="module5"><a href="#/f/'+(mods[mid(activeLesson)].f+1)+'">← '+modCode(mid(activeLesson))+'</a><small>'+count(mid(activeLesson))+' de 6 aulas concluídas · '+pct(6-count(mid(activeLesson)),6)+' restante</small></div></div>'+
  '<article id="text5" aria-labelledby="title5">'+(step5===0?(number>=50?'<img class="art" alt="" src="'+modulePictures[mid(activeLesson)-8]+'"><p class="mission">Projeto · '+escapeLuau(modTasks[mid(activeLesson)].name)+'</p>':($('art'+number)?.innerHTML||'')):'')+'<div class="chapterTitle"><div class="label5">Etapa '+pos+' de 4 &nbsp; / &nbsp; '+label+'</div><button id="focusMode5" class="quietToggle" data-click="mode16" title="Ocultar imagem e navegação"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5M8 12h8"/></svg><span><span class="long5">Modo </span>foco</span></button></div><h1 id="title5" tabindex="-1"><span class="vh5">Aula '+number+', '+lessonName+'. Etapa '+pos+' de 4. </span>'+title+'</h1><div class="reading5">'+body+'<details><summary>'+tip+'</summary>'+help+'</details></div><div class="foot5">'+(step5?'<button class="prev5" data-click="renderFive17">← Etapa anterior</button>':'')+(step5<3?'<button class="btn" data-click="renderFive18"><span class="vh5">Próximo passo, </span>'+parts[step5+1][0]+' '+ic('arrow')+'</button>':(yes?'<button class="prev5" data-click="complete19">✓ Concluída · desfazer</button>':'<button class="btn" data-click="complete20">Concluir aula '+ic('tick')+'</button>'))+'</div>'+lessonPager(activeLesson)+'</article>'
  if(moving){window.scrollTo(0,0);focus5()}
@@ -5562,7 +5564,7 @@ function renderFive(k=step5,moving=false){
 const games=[
  [
   "Flecha de plasma",
-  "Arena",
+  "Jogo completo",
   "120,135,179",
   "Domine o skillshot. Acerte um rival em movimento com um disparo que leva tempo para chegar. Dê ao adversário a chance de desviar.",
   [
@@ -5571,11 +5573,13 @@ const games=[
    "Pedido repetido não gasta outra carga"
   ],
   "Adicione uma habilidade que atravessa um alvo e para no segundo. Demonstre que várias partes do mesmo avatar contam uma vez.",
-  "O que acontece entre duas posições consecutivas de um disparo muito rápido?"
+  "",
+  "Arena",
+  "O servidor deve determinar o acerto mesmo quando o alvo muda de direção durante o voo."
  ],
  [
   "Linha de visão",
-  "FPS",
+  "Jogo completo",
   "116,135,155,177",
   "Construa um estande em primeira pessoa com alvos, cobertura, munição e recarga. Compare o que a câmera enxerga com o que a ferramenta alcança. O pente comporta seis disparos.",
   [
@@ -5584,11 +5588,13 @@ const games=[
    "Renascer cancela a recarga antiga"
   ],
   "Crie placas móveis que valem pontos durante uma janela curta. Explique como o servidor resolve um disparo no instante em que a janela fecha.",
-  "A câmera e a ponta da arma enxergam o mesmo caminho?"
+  "",
+  "FPS",
+  "Dois clientes devem concordar sobre um impacto quando só a câmera do atirador ultrapassa a cobertura."
  ],
  [
   "Volta perfeita",
-  "Corrida",
+  "Jogo completo",
   "104,111,114,126",
   "Construa um kart e uma pista com curvas, parciais e reinício. A passagem pela chegada só vale após completar o percurso.",
   [
@@ -5597,11 +5603,12 @@ const games=[
    "Dois pilotos mantêm tempos independentes"
   ],
   "Crie uma prova contra seu próprio fantasma. A reprodução deve manter o ritmo em duas taxas de quadros sem interferir na corrida.",
-  "Qual é a diferença entre cruzar a chegada e completar uma volta?"
+  "",
+  "Corrida"
  ],
  [
   "Expresso entre mundos",
-  "Sistemas",
+  "Sistema",
   "198,209,210",
   "Leve dados entre places. Escolha uma pista no lobby e apareça em outro place da mesma experiência. Leve o nome da pista e preserve as moedas mesmo se a viagem falhar.",
   [
@@ -5610,11 +5617,13 @@ const games=[
    "Falhar libera nova tentativa sem duplicar prêmio"
   ],
   "Transporte uma dupla. Uma pessoa chega e outra fica no lobby. Recupere a vaga sem criar uma segunda partida nem conceder a recompensa duas vezes.",
-  "Qual dado pode viajar como preferência e qual precisa de uma fonte confiável no destino?"
+  "",
+  "Sistemas",
+  "Use dois Places publicados da mesma experiência. A viagem deve funcionar no cliente Roblox e nenhuma moeda pode depender da chegada ao destino."
  ],
  [
   "Vale das torres",
-  "Estratégia",
+  "Jogo completo",
   "65,117,186",
   "Tower defense. Defenda um portal com torres que escolhem alvos e gastam energia. Priorize quem avançou mais no trajeto.",
   [
@@ -5623,11 +5632,13 @@ const games=[
    "A seleção respeita o progresso"
   ],
   "Adicione uma bifurcação em que o caminho mais curto é o mais lento.",
-  "O inimigo mais perto da torre é necessariamente o mais perto da saída?"
+  "",
+  "Estratégia",
+  "A decisão de alvo deve ser determinística para duas unidades com o mesmo progresso."
  ],
  [
   "Coração de pedra",
-  "RPG",
+  "Jogo completo",
   "179,183,192",
   "Derrote um chefe em duas fases com uma equipe e distribua recompensas.",
   [
@@ -5636,11 +5647,13 @@ const games=[
    "A repetição preserva o saldo"
   ],
   "Faça dois chefes compartilharem uma barra de energia e lidarem com a saída de um aliado.",
-  "O que deve acontecer com um ataque iniciado na fase anterior?"
+  "",
+  "RPG",
+  "Cada membro elegível recebe uma única recompensa, inclusive se o chefe trocar de fase durante o último golpe."
  ],
  [
   "Gol de ouro",
-  "Esporte",
+  "Jogo completo",
   "99,110,125",
   "Monte uma partida curta de futebol com chute carregado e placar.",
   [
@@ -5649,11 +5662,12 @@ const games=[
    "O apito encerra o placar"
   ],
   "Adicione passes que estimam a posição futura do companheiro.",
-  "Quanto tempo dura um lance, mesmo que a bola toque várias partes do gol?"
+  "",
+  "Esporte"
  ],
  [
   "Salto nas nuvens",
-  "Plataforma",
+  "Jogo completo",
   "36,106,156",
   "Crie um obby com plataformas móveis e pontos de retorno.",
   [
@@ -5662,11 +5676,13 @@ const games=[
    "As duas rotas chegam ao fim"
   ],
   "Crie um trecho com gravidade simulada só para o obstáculo, sem alterar o restante do mapa.",
-  "Se o jogador cair duas vezes, quantas vezes o próximo marco deve reagir?"
+  "",
+  "Plataforma",
+  "O retorno de um jogador não pode deslocar o outro em uma plataforma compartilhada."
  ],
  [
   "Estação das sementes",
-  "Simulação",
+  "Mecânica",
   "44,86,202",
   "Plante, espere e colha em terrenos persistentes.",
   [
@@ -5675,11 +5691,13 @@ const games=[
    "Reentrar mantém o estágio"
   ],
   "Inclua uma estação que altera a velocidade sem apagar o crescimento anterior.",
-  "Como descobrir quanto tempo passou enquanto o jogador esteve fora?"
+  "",
+  "Simulação",
+  "A colheita deve considerar tempo fora do jogo e duas tentativas concorrentes na mesma planta."
  ],
  [
   "Fábrica em cadeia",
-  "Simulação",
+  "Sistema",
   "58,89,191",
   "Construa um tycoon com esteiras e gargalos.",
   [
@@ -5688,11 +5706,13 @@ const games=[
    "A melhoria reduz a fila"
   ],
   "Ligue duas fábricas a uma única doca com atendimento justo.",
-  "Em qual estação a produção começa a se acumular?"
+  "",
+  "Simulação",
+  "Limite o estoque intermediário a cinco itens sem perder materiais quando a esteira parar."
  ],
  [
   "Luzes apagadas",
-  "Aventura",
+  "Jogo completo",
   "116,166,181",
   "Crie suspense com som espacial, cobertura e um guardião.",
   [
@@ -5701,11 +5721,13 @@ const games=[
    "A busca expira"
   ],
   "Faça dois guardiões compartilharem um alerta sem conhecer a posição atual do jogador escondido.",
-  "Qual foi a última posição que o guardião realmente viu?"
+  "",
+  "Aventura",
+  "O guardião não pode reagir a posições que ainda não percebeu. A partida precisa ser jogável sem áudio."
  ],
  [
   "Disfarce perfeito",
-  "Arena",
+  "Jogo completo",
   "124,146,150",
   "Monte uma rodada de esconde-esconde com objetos de cenário.",
   [
@@ -5714,11 +5736,13 @@ const games=[
    "Reinício limpa o disfarce"
   ],
   "Crie uma troca de papel no meio da partida sem perder a pontuação.",
-  "O que o jogador pode manter quando muda de papel?"
+  "",
+  "Arena",
+  "Um cliente não pode escolher um objeto fora da lista da rodada nem revelar um adversário através de uma parede."
  ],
  [
   "Rotas do vento",
-  "Aventura",
+  "Mecânica",
   "100,104,111",
   "Pilote um barco entre ilhas usando vento e orientação.",
   [
@@ -5727,11 +5751,12 @@ const games=[
    "O retorno não duplica moedas"
   ],
   "Introduza correnteza lateral em uma região e desenhe o rumo de compensação.",
-  "O vento sopra na direção em que o barco quer ir?"
+  "",
+  "Aventura"
  ],
  [
   "Minas profundas",
-  "Aventura",
+  "Mecânica",
   "64,119,250",
   "Escave uma caverna de blocos sem percorrer o mapa inteiro por golpe.",
   [
@@ -5740,11 +5765,12 @@ const games=[
    "Limites da grade não geram erro"
   ],
   "Gere túneis por região e preserve blocos removidos ao voltar.",
-  "Como identificar o bloco atingido sem consultar todos os outros?"
+  "",
+  "Aventura"
  ],
  [
   "Plantão na cidade",
-  "Simulação",
+  "Sistema",
   "91,136,192",
   "Coordene uma central de resgate em uma cidade de roleplay.",
   [
@@ -5753,11 +5779,13 @@ const games=[
    "Pagamento exige retorno"
   ],
   "Crie atendimento conjunto de duas equipes com papéis diferentes.",
-  "Quem pode aceitar um chamado que acabou de ser reservado?"
+  "",
+  "Simulação",
+  "Dois socorristas podem disputar a mesma ocorrência. Uma desistência não pode gerar pagamento."
  ],
  [
   "Ilha das marés",
-  "Aventura",
+  "Jogo completo",
   "44,189,203",
   "Sobreviva coletando madeira e construindo abrigo antes da maré.",
   [
@@ -5766,11 +5794,13 @@ const games=[
    "Retomar não duplica abrigo"
   ],
   "Permita doações simultâneas à construção de uma ponte.",
-  "Qual recurso pode faltar depois que outra pessoa constrói?"
+  "",
+  "Aventura",
+  "A reconstrução de uma sessão deve preservar a próxima maré e os materiais já gastos."
  ],
  [
   "Câmara dos espelhos",
-  "Estratégia",
+  "Mecânica",
   "102,116,120",
   "Abra uma câmara redirecionando luz por espelhos móveis.",
   [
@@ -5779,11 +5809,12 @@ const games=[
    "Mover o espelho fecha a saída"
   ],
   "Crie um divisor de luz com orçamento compartilhado entre dois feixes.",
-  "Como perceber que o feixe está repetindo o mesmo caminho?"
+  "",
+  "Estratégia"
  ],
  [
   "Fronteiras de cristal",
-  "Estratégia",
+  "Jogo completo",
   "65,184,220",
   "Comande unidades em um mapa com custos de terreno.",
   [
@@ -5792,11 +5823,12 @@ const games=[
    "Destino isolado não trava"
   ],
   "Crie uma formação de cinco unidades que atravessa um corredor estreito.",
-  "Uma rota com menos casas sempre custa menos?"
+  "",
+  "Estratégia"
  ],
  [
   "Duelo elemental",
-  "Arena",
+  "Mecânica",
   "176,178,180",
   "Implemente combos com preparação, defesa e recuperação.",
   [
@@ -5805,11 +5837,13 @@ const games=[
    "Morte cancela o impacto"
   ],
   "Crie uma esquiva perfeita que devolve energia uma única vez.",
-  "O golpe ainda pertence ao personagem que o iniciou?"
+  "",
+  "Arena",
+  "A janela de defesa deve durar o mesmo tempo a 30 e a 60 FPS."
  ],
  [
   "Companheiros alados",
-  "RPG",
+  "Mecânica",
   "187,201,305",
   "Equipe criaturas que seguem o avatar e evoluem sem duplicação.",
   [
@@ -5818,11 +5852,12 @@ const games=[
    "A distância não altera o bônus"
   ],
   "Inclua uma fusão que consome dois exemplares e tolera repetição do pedido.",
-  "O que diferencia duas criaturas da mesma espécie?"
+  "",
+  "RPG"
  ],
  [
   "Cozinha em equipe",
-  "Cooperação",
+  "Jogo completo",
   "58,89,130",
   "Entregue receitas em dupla com prazo e bancadas compartilhadas.",
   [
@@ -5831,11 +5866,12 @@ const games=[
    "Uma entrega gera um ponto"
   ],
   "Crie uma receita com duas estações e um ingrediente substituto.",
-  "Como reconhecer duas tentativas de entregar o mesmo prato?"
+  "",
+  "Cooperação"
  ],
  [
   "Descida gelada",
-  "Corrida",
+  "Mecânica",
   "102,108,114",
   "Desça uma montanha com prancha, curvas e impulso.",
   [
@@ -5844,11 +5880,12 @@ const games=[
    "Fim da pista encerra a medição"
   ],
   "Adicione gelo e neve com atritos diferentes no mesmo percurso.",
-  "O que muda no movimento quando a prancha perde contato com a neve?"
+  "",
+  "Corrida"
  ],
  [
   "Cesta no limite",
-  "Esporte",
+  "Mecânica",
   "110,119,143",
   "Lance uma bola em arco. Só vale cesta quando a bola atravessa o aro de cima para baixo.",
   [
@@ -5857,11 +5894,12 @@ const games=[
    "Uma tentativa vale uma cesta"
   ],
   "Crie um aro móvel e estime sua posição no instante da chegada.",
-  "De qual lado do aro a bola veio?"
+  "",
+  "Esporte"
  ],
  [
   "Último trem",
-  "Cooperação",
+  "Sistema",
   "93,206,209",
   "Coordene embarque, viagem entre cenários e chegada de um grupo.",
   [
@@ -5870,7 +5908,9 @@ const games=[
    "Retorno não recria viagem"
   ],
   "Aceite passageiros em duas estações e reconcilie o manifesto no destino.",
-  "Quando a vaga deixa de estar disponível para o próximo passageiro?"
+  "",
+  "Cooperação",
+  "Um trem tem quatro vagas e passageiros de dois servidores podem solicitar a última ao mesmo tempo."
  ],
  [
   "Rádio da base",
@@ -5883,7 +5923,8 @@ const games=[
    "Alterar o Sul preserva o Norte"
   ],
   "Acrescente uma estação de resgate sem mexer nas duas primeiras.",
-  "Você reconheceria a torre de origem se os avisos aparecessem na ordem inversa?"
+  "Você reconheceria a torre de origem se os avisos aparecessem na ordem inversa?",
+  "Projeto curto"
  ],
  [
   "Ponte de vidro",
@@ -5896,7 +5937,8 @@ const games=[
    "As ilhas continuam sólidas"
   ],
   "Inverta os caminhos mudando só os valores dos dois Scripts.",
-  "O que seus olhos veem e o que sustenta o avatar são a mesma coisa?"
+  "O que seus olhos veem e o que sustenta o avatar são a mesma coisa?",
+  "Projeto curto"
  ],
  [
   "Bilheteria lunar",
@@ -5909,7 +5951,8 @@ const games=[
    "Uma mudança de tarifa atualiza tudo"
   ],
   "Crie uma tarifa de ida e volta com desconto fixo por compra.",
-  "Que valores do recibo dependem do preço?"
+  "Que valores do recibo dependem do preço?",
+  "Projeto curto"
  ],
  [
   "Clube da meia-noite",
@@ -5922,7 +5965,8 @@ const games=[
    "Bloqueio vence o convite"
   ],
   "Crie uma noite em que só entra quem tem convite e senha.",
-  "Qual regra vence quando alguém tem convite e está bloqueado?"
+  "Qual regra vence quando alguém tem convite e está bloqueado?",
+  "Projeto curto"
  ],
  [
   "Alarme do museu",
@@ -5935,7 +5979,8 @@ const games=[
    "Reiniciar permite disparar de novo"
   ],
   "Transforme o alerta em uma passagem que abre uma única vez.",
-  "Quantas partes de um único visitante podem tocar a placa?"
+  "Quantas partes de um único visitante podem tocar a placa?",
+  "Projeto curto"
  ],
  [
   "Duelo de escudos",
@@ -5948,7 +5993,8 @@ const games=[
    "Com vida inicial 2 e defesa 3, restam zero"
   ],
   "Adicione um golpe crítico e escolha em que momento dobrar o ataque.",
-  "O que deveria acontecer quando a defesa supera o ataque?"
+  "O que deveria acontecer quando a defesa supera o ataque?",
+  "Projeto curto"
  ],
  [
   "Pista que derrete",
@@ -5961,7 +6007,8 @@ const games=[
    "A pista volta a sustentar"
   ],
   "Faça a pista voltar na ordem inversa e ajuste o intervalo para outra dificuldade.",
-  "Quanto tempo separa a queda de um piso da queda do próximo?"
+  "Quanto tempo separa a queda de um piso da queda do próximo?",
+  "Projeto curto"
  ],
  [
   "Oficina de tochas",
@@ -5974,7 +6021,8 @@ const games=[
    "Uma recusa não consome nada"
   ],
   "Adicione uma receita de fogueira que disputa a mesma madeira.",
-  "Mochilas com o mesmo conteúdo são necessariamente a mesma mochila?"
+  "Mochilas com o mesmo conteúdo são necessariamente a mesma mochila?",
+  "Projeto curto"
  ],
  [
   "Resgate no túnel",
@@ -5987,7 +6035,8 @@ const games=[
    "Sem ligação aparece um aviso"
   ],
   "Inclua uma segunda saída e mostre a primeira alcançada.",
-  "O que impede uma sala de voltar à fila para sempre?"
+  "O que impede uma sala de voltar à fila para sempre?",
+  "Projeto curto"
  ],
  [
   "Hotel de bolso",
@@ -6000,7 +6049,8 @@ const games=[
    "O modelo permanece guardado"
   ],
   "Distribua três quartos com distância definida por uma única variável.",
-  "Como distinguir o modelo guardado de uma cópia em uso?"
+  "",
+  "Projeto curto"
  ],
  [
   "Reator em alerta",
@@ -6013,7 +6063,8 @@ const games=[
    "Dois pedidos geram um fim"
   ],
   "Permita uma recarga de três segundos apenas enquanto o reator estiver ativo.",
-  "O relógio mede quadros ou segundos?"
+  "",
+  "Projeto curto"
  ],
  [
   "Última bandeira",
@@ -6026,7 +6077,639 @@ const games=[
    "Um prazo antigo não afeta a rodada nova"
   ],
   "Crie prorrogação em caso de empate sem duplicar o anúncio final.",
-  "A qual rodada pertencia o aviso que acabou de chegar?"
+  "",
+  "Projeto curto"
+ ],
+ [
+  "Labirinto de mentiras",
+  "Projeto curto",
+  "5,6",
+  "Monte um corredor com duas saídas visualmente idênticas. Só uma deve deixar o avatar passar.",
+  [
+   "As saídas parecem iguais",
+   "Só uma é atravessável",
+   "A resposta continua igual após reiniciar"
+  ],
+  "Crie uma terceira passagem que pareça fechada, mas esteja livre.",
+  "A aparência determina a colisão?",
+  ""
+ ],
+ [
+  "Cantina espacial",
+  "Projeto curto",
+  "7,8,9",
+  "Com 40 moedas, compre três sucos de 6 e dois lanches de 8. Mostre o saldo na Saída.",
+  [
+   "Sobram 6 moedas",
+   "Sem sucos sobram 24",
+   "Aumentar cada lanche em 1 reduz o saldo em 2"
+  ],
+  "Dobre a quantidade de pessoas mantendo o orçamento por pessoa.",
+  "O preço de um item e o de um pedido são a mesma coisa?",
+  ""
+ ],
+ [
+  "Último coração",
+  "Projeto curto",
+  "13,14",
+  "Modele uma tentativa de abrir um cofre. O jogador começa com três vidas e perde uma se errar o código.",
+  [
+   "Um acerto mantém três vidas",
+   "Um erro deixa duas",
+   "A Saída informa o resultado certo em cada caso"
+  ],
+  "Faça a tentativa valer duas vidas.",
+  "Qual comparação separa um acerto de um erro?",
+  ""
+ ],
+ [
+  "Porto interditado",
+  "Projeto curto",
+  "15,16,17",
+  "Um barco entra com licença ou escolta. Nenhum barco entra durante a tempestade.",
+  [
+   "Licença sozinha basta em tempo bom",
+   "Sem credenciais a entrada falha",
+   "A tempestade impede até a escolta"
+  ],
+  "Crie uma permissão especial para resgates.",
+  "Qual condição afeta os dois caminhos de entrada?",
+  ""
+ ],
+ [
+  "Cortina do palco",
+  "Projeto curto",
+  "19,20,21",
+  "Monte uma cortina que libera a passagem só depois do aviso de abertura na Saída.",
+  [
+   "Começa fechada",
+   "O aviso precede a abertura",
+   "No final é possível atravessar"
+  ],
+  "Faça o palco começar aberto e terminar fechado.",
+  "Em que ordem o Studio lê as instruções?",
+  ""
+ ],
+ [
+  "Arena de treino",
+  "Projeto curto",
+  "25,26,27",
+  "Compare na Saída o mesmo ataque de força 12 contra três armaduras com defesas 0, 5 e 20.",
+  [
+   "Sem armadura o dano é 12",
+   "A defesa 5 deixa passar 7",
+   "A defesa 20 não cura o alvo"
+  ],
+  "Crie um quarto alvo que receba metade do dano restante.",
+  "O que existe em comum entre as três contas?",
+  ""
+ ],
+ [
+  "Lançamento orbital",
+  "Projeto curto",
+  "31,32",
+  "Crie uma contagem de lançamento que comece em 5, chegue a 1 e anuncie a decolagem.",
+  [
+   "Cinco números em ordem",
+   "A contagem não mostra zero",
+   "Só há um anúncio final"
+  ],
+  "Permita largadas a partir de 10.",
+  "Qual é o último número antes do anúncio?",
+  ""
+ ],
+ [
+  "Achados e perdidos",
+  "Projeto curto",
+  "37,38,39",
+  "Monte uma lista de três objetos na Saída e acrescente uma bússola sem perder os anteriores.",
+  [
+   "Os três primeiros mantêm a ordem",
+   "A bússola aparece por último",
+   "Um quinto objeto também aparece"
+  ],
+  "Exiba os objetos na ordem inversa.",
+  "Como saber se ainda existe um próximo objeto?",
+  ""
+ ],
+ [
+  "Duas vitrines",
+  "Projeto curto",
+  "49,50,51",
+  "Faça duas lojas consultarem o preço da mesma espada. Uma mostra o preço e a outra mostra o dobro para um par.",
+  [
+   "Uma espada custa 15",
+   "O par custa 30",
+   "Alterar um único preço atualiza as duas lojas"
+  ],
+  "Inclua uma terceira vitrine para cinco espadas.",
+  "Onde deve morar a informação compartilhada?",
+  ""
+ ],
+ [
+  "Fila da balsa",
+  "Projeto curto",
+  "55,56",
+  "Simule o embarque de Ana, Bia e Caio em uma balsa de dois lugares. Davi chega após a partida.",
+  [
+   "Ana e Bia embarcam primeiro",
+   "Caio mantém a preferência",
+   "A próxima viagem leva Caio e Davi"
+  ],
+  "Reduza a lotação para uma pessoa.",
+  "Chegar depois pode mudar a ordem de quem já espera?",
+  ""
+ ],
+ [
+  "Álbum de heróis",
+  "Projeto curto",
+  "67,68",
+  "Crie duas fichas com nome, nível e uma habilidade opcional. Mostre as fichas na Saída.",
+  [
+   "Cada nível pertence ao herói certo",
+   "A ausência da habilidade tem uma descrição legível",
+   "Renomear um herói não altera o outro"
+  ],
+  "Permita duas habilidades por herói.",
+  "Qual informação pode estar ausente em uma ficha válida?",
+  ""
+ ],
+ [
+  "Portas da estação",
+  "Projeto curto",
+  "79,81,82,83",
+  "Faça todas as portas de embarque responderem ao sinal da estação, inclusive uma adicionada durante a sessão.",
+  [
+   "Portas comuns ficam paradas",
+   "Uma porta nova responde",
+   "Retirar uma porta não interrompe as outras"
+  ],
+  "Crie duas linhas de trem independentes.",
+  "",
+  ""
+ ],
+ [
+  "Farol sentinela",
+  "Mecânica",
+  "98,101,102",
+  "Crie um sensor que detecte alvos à frente em um raio de 20 studs.",
+  [
+   "Reconhece o alvo frontal a 19 studs",
+   "Ignora o alvo atrás",
+   "Ignora o alvo a 21 studs"
+  ],
+  "Acrescente uma zona cega central.",
+  "",
+  ""
+ ],
+ [
+  "Balsa das alturas",
+  "Mecânica",
+  "86,107,108",
+  "Transporte uma plataforma entre dois pontos em quatro segundos por trecho.",
+  [
+   "Alcança os dois extremos",
+   "Não acumula desvio após dez viagens",
+   "A duração se mantém em dois FPS diferentes"
+  ],
+  "Adicione uma parada intermediária.",
+  "",
+  ""
+ ],
+ [
+  "Banco de ricochetes",
+  "Mecânica",
+  "113,115,116",
+  "Acerte um alvo atrás de uma divisória com um único ricochete.",
+  [
+   "A parede comum absorve o tiro",
+   "O painel reflete em ângulos diferentes",
+   "Um segundo painel encerra o disparo"
+  ],
+  "Permita duas reflexões com alcance total limitado.",
+  "",
+  ""
+ ],
+ [
+  "Chuva de meteoros",
+  "Mecânica",
+  "110,118,119",
+  "Lance um meteoro em arco que marque o primeiro impacto.",
+  [
+   "A trajetória tem um ponto alto",
+   "Uma cobertura protege o chão",
+   "Um obstáculo fino intercepta o disparo rápido"
+  ],
+  "Faça o mesmo alvo ser atingido por dois arcos diferentes.",
+  "",
+  ""
+ ],
+ [
+  "Escalada livre",
+  "Mecânica",
+  "103,115,146,148",
+  "Permita que o avatar suba paredes sinalizadas e retorne ao chão ao perder apoio.",
+  [
+   "Paredes lisas não aceitam escalada",
+   "Perder contato encerra a subida",
+   "Renascer restaura o movimento comum"
+  ],
+  "Adicione um limite de resistência.",
+  "",
+  "",
+  "Teste com dois avatares de alturas diferentes e sem alterar a gravidade do mundo."
+ ],
+ [
+  "Passo de vento",
+  "Mecânica",
+  "135,151,154,156",
+  "Crie um dash direcional com alcance máximo de 12 studs e recarga de dois segundos.",
+  [
+   "Uma parede interrompe o avanço",
+   "A recarga vale em todos os controles",
+   "O chat não dispara a habilidade"
+  ],
+  "Permita duas cargas independentes.",
+  "",
+  "",
+  "O alcance deve ser igual na diagonal e em linha reta a 30 e a 60 FPS."
+ ],
+ [
+  "Gancho no abismo",
+  "Mecânica",
+  "111,115,135,155",
+  "Atravesse um vão com um gancho que só prende em pontos visíveis a até 40 studs.",
+  [
+   "Um ponto encoberto falha",
+   "Soltar encerra a tração",
+   "Um segundo lançamento não duplica a força"
+  ],
+  "Permita trocar de âncora no ar.",
+  "",
+  "",
+  "O cliente não pode impor uma âncora fora do alcance nem manter o vínculo após renascer."
+ ],
+ [
+  "Corrida na muralha",
+  "Mecânica",
+  "104,115,151,153",
+  "Permita correr pela lateral de uma parede durante até dois segundos.",
+  [
+   "Funciona dos dois lados",
+   "O movimento acaba na quina",
+   "Sem tocar o chão não há corrida infinita"
+  ],
+  "Adicione um salto para longe da parede.",
+  "",
+  "",
+  "O tempo máximo vale também se o jogador trocar de parede sem tocar o chão."
+ ],
+ [
+  "Corte preciso",
+  "Mecânica",
+  "149,164,165",
+  "Sincronize um golpe de espada com o instante de contato da animação.",
+  [
+   "A preparação não causa dano",
+   "Um movimento só acerta cada alvo uma vez",
+   "Desequipar cancela o golpe"
+  ],
+  "Crie um segundo golpe com ritmo diferente.",
+  "",
+  "",
+  "A troca de ferramenta durante o ataque não pode transferir o impacto para outro item."
+ ],
+ [
+  "Guarda perfeita",
+  "Mecânica",
+  "135,164,179,180",
+  "Crie um parry frontal que devolva energia quando o golpe chega na janela válida.",
+  [
+   "O servidor decide o resultado",
+   "Uma defesa atrasada não conta",
+   "Um impacto não pode gerar duas recompensas"
+  ],
+  "Diferencie defesa comum e defesa perfeita.",
+  "",
+  "",
+  "A janela de defesa dura 200 ms, independentemente da frequência de quadros."
+ ],
+ [
+  "Rastro de perigo",
+  "Mecânica",
+  "129,166,167,168",
+  "Sinalize uma área que será atingida em dois segundos, inclusive para quem joga sem som.",
+  [
+   "O aviso funciona sem áudio e sem distinguir cores",
+   "Cancelar remove todos os sinais",
+   "O efeito visual não decide o dano"
+  ],
+  "Ofereça um modo com movimento reduzido.",
+  "",
+  "",
+  "Com efeitos reduzidos, o instante de impacto deve ser idêntico ao da apresentação completa."
+ ],
+ [
+  "Cidade quadriculada",
+  "Mecânica",
+  "135,155,217",
+  "Permita construir e girar peças em uma grade compartilhada.",
+  [
+   "Duas pessoas disputando a mesma célula não se sobrepõem",
+   "O servidor rejeita posições externas",
+   "A prévia local não bloqueia o outro jogador"
+  ],
+  "Adicione construções em L.",
+  "",
+  ""
+ ],
+ [
+  "Arsenal de bolso",
+  "Sistema",
+  "135,149,157,162",
+  "Construa uma mochila com três espaços, itens equipáveis e troca por toque, teclado e controle.",
+  [
+   "Um item ocupa uma única vaga",
+   "A seleção é perceptível sem cor",
+   "O servidor recusa equipar um item ausente"
+  ],
+  "Adicione um atalho favorito que sobreviva à troca de posição.",
+  "",
+  "",
+  "A troca de dispositivo no meio da seleção deve preservar o item em foco."
+ ],
+ [
+  "Tesouro improvável",
+  "Sistema",
+  "171,172,173,174",
+  "Projete um sistema de raridades para recompensas gratuitas. Compare a distribuição prevista com dez mil aberturas.",
+  [
+   "As probabilidades declaradas somam 100%",
+   "O mesmo cenário de teste é reproduzível",
+   "O valor médio respeita uma tolerância definida antes do ensaio"
+  ],
+  "Compare duas distribuições de mesmo valor médio.",
+  "",
+  "",
+  "O relatório deve distinguir a frequência observada do valor esperado para cada raridade."
+ ],
+ [
+  "Mapa de histórias",
+  "Sistema",
+  "188,190,192",
+  "Crie uma campanha com duas rotas que convergem para a mesma missão final.",
+  [
+   "Uma dependência circular é recusada",
+   "Concluir uma rota abre o final",
+   "A outra rota não duplica o prêmio"
+  ],
+  "Permita abandonar uma missão sem perder as anteriores.",
+  "",
+  "",
+  "Um jogador que já recebeu a recompensa deve poder refazer a missão sem receber uma segunda cópia."
+ ],
+ [
+  "Cofre de expedição",
+  "Sistema",
+  "194,197,198,201",
+  "Guarde itens pessoais entre sessões e impeça que duas sessões controlem o mesmo cofre.",
+  [
+   "Uma leitura que falha não apaga dados",
+   "Uma sessão antiga perde o direito de gravar",
+   "A recuperação mantém os itens já confirmados"
+  ],
+  "Migre um cofre antigo que não possuía limite de vagas.",
+  "",
+  "",
+  "Uma sessão que perdeu a posse não pode alterar o cofre nem ao encerrar o servidor."
+ ],
+ [
+  "Feira de relíquias",
+  "Sistema",
+  "135,187,203,204",
+  "Crie um mercado entre jogadores com anúncio, compra e cancelamento. A moeda é interna ao jogo.",
+  [
+   "Uma relíquia tem um único dono",
+   "Uma interrupção não destrói o valor negociado",
+   "Duas compras simultâneas não vendem o item duas vezes"
+  ],
+  "Permita retirar um anúncio durante uma oferta.",
+  "",
+  "",
+  "O total de moedas dos participantes deve ser idêntico antes e depois de qualquer tentativa de compra sem taxas."
+ ],
+ [
+  "Quatro na fila",
+  "Sistema",
+  "125,206,209,210",
+  "Monte um matchmaking entre servidores que leve quatro jogadores a uma arena e recupere grupos incompletos.",
+  [
+   "Uma pessoa não ocupa duas vagas",
+   "Uma reserva vencida deixa de contar",
+   "A ausência de um jogador não prende os demais"
+  ],
+  "Preserve duplas durante a formação das equipes.",
+  "",
+  "",
+  "Distribua os quatro jogadores por pelo menos dois servidores de origem. A partida só começa com quatro chegadas confirmadas."
+ ],
+ [
+  "Pacto das ilhas",
+  "Sistema",
+  "193,197,205,207",
+  "Construa guildas com convites, cargos e mural compartilhado entre servidores.",
+  [
+   "Só oficiais autorizados promovem membros",
+   "Um convite antigo não restaura um cargo revogado",
+   "Após perder um aviso, os servidores voltam a concordar"
+  ],
+  "Transfira a liderança durante uma desconexão.",
+  "",
+  "",
+  "A remoção de um oficial deve valer também para pedidos iniciados antes da mudança e ainda não aceitos."
+ ],
+ [
+  "Últimos dez segundos",
+  "Sistema",
+  "86,104,139,141,144",
+  "Reproduza os dez segundos anteriores de uma disputa pela bandeira sem parar a partida.",
+  [
+   "O replay não altera a pontuação",
+   "A ordem dos eventos é preservada",
+   "A gravação não cresce indefinidamente"
+  ],
+  "Permita assistir à metade da velocidade.",
+  "",
+  ""
+ ],
+ [
+  "Vitrine fora do ar",
+  "Sistema",
+  "211,212,214,215,216",
+  "Exiba um catálogo externo que continue utilizável com respostas incompletas ou serviço indisponível.",
+  [
+   "Dados inválidos não substituem a última versão válida",
+   "Nenhuma credencial chega ao cliente",
+   "O jogador identifica preços desatualizados"
+  ],
+  "Recupere o serviço sem reiniciar a partida.",
+  "",
+  "",
+  "Uma resposta atrasada não pode substituir uma versão mais recente do catálogo."
+ ],
+ [
+  "Ordem de construção",
+  "Sistema",
+  "217,218,220,222",
+  "Duas equipes disputam terreno e recursos para erguer torres. Defina o que acontece se o construtor sair.",
+  [
+   "Uma reserva não consome o saldo duas vezes",
+   "Uma ordem cancelada deixa o terreno livre",
+   "A decisão permanece verificável após a desconexão"
+  ],
+  "Permita que um aliado conclua a obra.",
+  "",
+  ""
+ ],
+ [
+  "Masmorra sem fim",
+  "Sistema",
+  "65,78,171,250,252",
+  "Uma equipe relata que masmorras geradas em partes perdem corredores nas divisas. Entregue um gerador procedural que preserve uma rota até a saída.",
+  [
+   "A mesma semente recria o mapa",
+   "Há passagem válida entre regiões",
+   "Voltar a uma sala mantém o estado da exploração"
+  ],
+  "Inclua chaves sem permitir que uma chave fique atrás da própria porta.",
+  "",
+  ""
+ ],
+ [
+  "Festival relâmpago",
+  "Sistema",
+  "207,234,263,264",
+  "Uma promoção de recompensa dupla precisa entrar e sair do ar durante partidas em andamento sem pagar duas vezes nem alterar prêmios antigos.",
+  [
+   "A janela de validade é demonstrável",
+   "O mesmo prêmio não é repetido",
+   "Desativar o evento conserva ganhos anteriores"
+  ],
+  "Mantenha duas promoções com públicos parcialmente sobrepostos.",
+  "",
+  ""
+ ],
+ [
+  "O golpe sem autor",
+  "Engenharia",
+  "223,226,227",
+  "Troque um sistema de combate com um colega ou retome uma versão antiga sem consultar suas notas. Um bônus altera o dano de um segundo jogador. Entregue a causa reproduzível e uma correção isolada.",
+  [
+   "O defeito aparece antes da alteração",
+   "O segundo jogador deixa de ser afetado",
+   "O bônus original continua funcionando"
+  ],
+  "Investigue o mesmo sintoma com uma causa diferente.",
+  "",
+  ""
+ ],
+ [
+  "Cirurgia na arena",
+  "Engenharia",
+  "224,225,227,228",
+  "Uma equipe precisa variar a defesa por partida. Reformule um combate anterior sem mudar o resultado das partidas que usam a regra antiga.",
+  [
+   "Os resultados antigos continuam iguais",
+   "Duas regras coexistem na mesma sessão",
+   "A troca não altera a interface pública"
+  ],
+  "Aceite uma terceira regra proposta por outra pessoa.",
+  "",
+  ""
+ ],
+ [
+  "Um prêmio para dois",
+  "Engenharia",
+  "137,143,232,234",
+  "Transforme um projeto individual de coleta em uma disputa multiplayer. Os dois jogadores chegam juntos e um se desconecta. Entregue uma partida justa e repetível.",
+  [
+   "Só um vencedor recebe o prêmio",
+   "A saída não paralisa a próxima rodada",
+   "Os clientes concordam sobre o resultado"
+  ],
+  "Aceite uma entrada tardia durante a disputa.",
+  "",
+  ""
+ ],
+ [
+  "Atualização quebrada",
+  "Engenharia",
+  "235,237,239,240",
+  "Uma biblioteca compartilhada mudou e um jogo antigo parou de funcionar. Entregue uma atualização compatível e uma reversão demonstrável em uma cópia de ensaio.",
+  [
+   "A versão antiga ainda funciona",
+   "O novo comportamento está disponível",
+   "Reverter recupera a experiência anterior"
+  ],
+  "Remova a compatibilidade em uma versão futura e documente o impacto.",
+  "",
+  ""
+ ],
+ [
+  "Memória fantasma",
+  "Engenharia",
+  "149,241,244",
+  "Após cem aberturas de uma janela, o jogo consome cada vez mais memória. Reproduza o vazamento em uma cópia de um projeto seu e entregue uma correção que resista a outra sequência de cem ciclos.",
+  [
+   "O crescimento inicial é mensurável",
+   "A retenção deixa de crescer a cada ciclo",
+   "A janela ainda responde uma vez por ação"
+  ],
+  "Repita a investigação após renascer dez vezes.",
+  "",
+  ""
+ ],
+ [
+  "O quadro perdido",
+  "Engenharia",
+  "242,243,245,246",
+  "Uma arena engasga quando muitos ataques coincidem. Entregue uma versão que cumpra um orçamento de tempo por quadro declarado antes da mudança, com evidências comparáveis no MicroProfiler.",
+  [
+   "A cena e a carga são equivalentes",
+   "A captura identifica o custo dominante",
+   "O resultado mantém as regras do combate"
+  ],
+  "Avalie o custo em um segundo dispositivo.",
+  "",
+  ""
+ ],
+ [
+  "Bairro invisível",
+  "Engenharia",
+  "247,248,252,255",
+  "Na versão móvel, o jogador chega antes de o bairro aparecer e perde a missão. Entregue uma chegada recuperável mesmo quando o destino demora a carregar.",
+  [
+   "O personagem não fica preso",
+   "A missão mantém o progresso",
+   "O consumo no dispositivo respeita o limite declarado"
+  ],
+  "Simule perder a conexão durante a chegada.",
+  "",
+  ""
+ ],
+ [
+  "Plantão da estreia",
+  "Engenharia",
+  "258,269,278,280,282",
+  "Uma atualização de ensaio afeta perfis antigos durante uma partida. Assuma o incidente e entregue uma versão recuperada, um relato do impacto e evidências de que a falha não voltará no mesmo cenário.",
+  [
+   "Os perfis antigos mantêm os itens",
+   "A reversão foi demonstrada",
+   "O caso original agora passa em um teste repetível"
+  ],
+  "Peça que outra pessoa conduza a recuperação só com seu relatório.",
+  "",
+  ""
  ]
 ]
 const missions=[
@@ -6139,7 +6822,51 @@ const pictures=[
  "assets/campus/116c5b804581a458.webp",
  "assets/campus/7898833422d10467.webp",
  "assets/campus/475bbc07c2d80899.webp",
- "assets/campus/77c13d2bb9484917.webp"
+ "assets/campus/77c13d2bb9484917.webp",
+ "assets/campus/f11c468fe96dc64f.webp",
+ "assets/campus/f52c9fb6c7665c11.webp",
+ "assets/campus/50da9ec303770594.webp",
+ "assets/campus/17ba9bc9e4c3c03b.webp",
+ "assets/campus/a0ff4b25d314b411.webp",
+ "assets/campus/b2be6b510fe94752.webp",
+ "assets/campus/82500e57c7d72948.webp",
+ "assets/campus/676845d25d1939dd.webp",
+ "assets/campus/46eaea731c5bbeca.webp",
+ "assets/campus/870bf4956269393d.webp",
+ "assets/campus/9755cc2f10e2c538.webp",
+ "assets/campus/d1fe6ce0087a166b.webp",
+ "assets/campus/d1fceb04a7a7c25b.webp",
+ "assets/campus/a49fc6202abdc729.webp",
+ "assets/campus/6f6397bf82badec9.webp",
+ "assets/campus/6f6397bf82badec9.webp",
+ "assets/campus/e9a12f6a38e95e99.webp",
+ "assets/campus/24f9f773409d5db8.webp",
+ "assets/campus/24f9f773409d5db8.webp",
+ "assets/campus/24f9f773409d5db8.webp",
+ "assets/campus/a009d29085bdb281.webp",
+ "assets/campus/59f3bfc8cac6196b.webp",
+ "assets/campus/a009d29085bdb281.webp",
+ "assets/campus/1cec6674c6ba47c6.webp",
+ "assets/campus/3034ffb00e86b913.webp",
+ "assets/campus/1fdb932bc6279a30.webp",
+ "assets/campus/c3ee67d28349fa1f.webp",
+ "assets/campus/5a7cde19dfab0349.webp",
+ "assets/campus/5a7cde19dfab0349.webp",
+ "assets/campus/2d4cc19c8bb8fd79.webp",
+ "assets/campus/2d4cc19c8bb8fd79.webp",
+ "assets/campus/7474130e21d17e32.webp",
+ "assets/campus/0b4d3f4715ed08fd.webp",
+ "assets/campus/1cec6674c6ba47c6.webp",
+ "assets/campus/dd9fde3eb71c464b.webp",
+ "assets/campus/40af24ce8b3fe1c1.webp",
+ "assets/campus/5c8fd38cf17c4008.webp",
+ "assets/campus/5c8fd38cf17c4008.webp",
+ "assets/campus/1b45c660edabf6b8.webp",
+ "assets/campus/e5104cc69108184c.webp",
+ "assets/campus/67b59b17bf68bf38.webp",
+ "assets/campus/67b59b17bf68bf38.webp",
+ "assets/campus/92be4178a6b857f9.webp",
+ "assets/campus/508e6458967da015.webp"
 ]
 const independent=[
  "Crie uma janela que permita enxergar o outro lado e ainda bloqueie a passagem. Explique as duas propriedades responsáveis.",
@@ -6199,6 +6926,56 @@ const independent=[
  "Recupere uma entrega fictícia que foi gravada sem que a confirmação chegasse.",
  "Compare duas versões da cena sob a mesma câmera e identifique uma regressão visual que impede a troca."
 ]
+const tracks=['Projeto curto','Mecânica','Sistema','Jogo completo','Engenharia']
+const projectPhase=i=>Math.min(12,Math.ceil(Math.max(...requirements[i])/24))
+let trackFilter='',phaseFilter='',onlyAvailable=false
+const finalRefs=[258,264]
+const gradPending=()=>finalRefs.filter(n=>!done.has(n-1))
+const gradNew=()=>!gradPending().length&&!journal.gradSeen
+const gradWork=[
+ ['Conceito e protótipo','265–270','Qual é a promessa do jogo, para quem ele existe e o que ficou fora do escopo? Registre a hipótese mais arriscada e o que o protótipo mostrou.'],
+ ['Arquitetura','271–272','Apresente as responsabilidades do cliente e do servidor, a propriedade dos dados e uma decisão que você mudaria se o público dobrasse.'],
+ ['Partida completa','273–276','Identifique a versão jogável. Mostre como alguém começa, aprende, vence ou perde e joga de novo. O que uma pessoa sem instruções conseguiu fazer?'],
+ ['Falhas e recuperação','277–278','Descreva uma falha reproduzível com dois jogadores, a causa encontrada e a evidência de que a correção sobrevive a uma nova tentativa.'],
+ ['Desempenho e dados','279–280','Compare a mesma cena antes e depois no MicroProfiler. Registre dispositivo, carga, meta, medições e resultado da abertura de um perfil antigo.'],
+ ['Publicação e operação','281–282','Registre uma versão publicada para teste privado, a validação em cliente real e o resultado de um ensaio de reversão. Identifique a versão recuperada.'],
+ ['Defesa técnica','283–288','Que mudança outra pessoa pediu? Mostre o impacto, os testes repetidos, o que ela confirmou e uma limitação que ainda existe.']
+]
+const gradCount=()=>gradWork.filter((_,i)=>journal['grad'+i]?.trim()).length
+const gradStatus=()=>gradPending().length?'Requer aulas 258 e 264':gradNew()?'Novo · começar':journal.gradFinal&&gradCount()===gradWork.length?'Entrega registrada':gradCount()+' de '+gradWork.length+' registros'
+function gradLink(){
+ return '<a class="gradLink" href="#/graduacao"><b>Projeto de graduação</b><span>'+gradStatus()+' →</span></a>'
+}
+function graduation(){
+ const left=gradPending()
+ if(!left.length&&gradNew()){writeNote('gradSeen',true);glow()}
+ const intro='<article class="labs gamepage graduation"><div class="labhead"><a href="#/projetos" class="link">← Projetos</a><a href="#/portfolio" class="link">Meu portfólio</a></div><p class="kicker">Projeto de graduação · Fase 12</p><h1 tabindex="-1">Seu jogo, da ideia à estreia</h1><p>Crie um jogo original de gênero livre no Roblox Studio. Duas pessoas devem conseguir concluir uma partida, sair e voltar sem perder progresso. O jogo precisa funcionar no computador e no celular, inclusive sem áudio.</p><p>Escolha uma mecânica central. Defenda suas decisões com uma versão jogável, medições e uma mudança feita após receber feedback. Use as aulas 265 a 288 para desenvolver o mesmo jogo.</p>'
+ if(left.length){
+  app.innerHTML=intro+'<h2>Antes de começar</h2><p>Conclua '+left.map(linkLesson).join(' e ')+'. Os 80 projetos são opcionais.</p></article>'
+  return
+ }
+ app.innerHTML=intro+'<h2>Dossiê de entrega</h2><p>As anotações ficam neste navegador. Registre evidências que outra pessoa consiga verificar. A entrega é autodeclarada e não concede certificação automática.</p><label>Nome do jogo e versão<input maxlength="120" data-grad="title"></label><p class="gradMeter" role="status"></p>'+gradWork.map(([name,range,question],i)=>'<details class="record"><summary>'+name+' · '+range+'</summary><label>'+question+'<textarea rows="4" maxlength="2400" data-grad="'+i+'"></textarea></label><a class="link" href="#/aula/'+range.split('–')[0]+'">Ir para as aulas desta entrega →</a></details>').join('')+'<label class="confirm"><input type="checkbox" data-grad="ok"> Testei a versão publicada com outra pessoa e registrei o retorno dela.</label><button class="btn" id="submitGrad">Registrar entrega</button></article>'
+ const complete=()=>journal.gradtitle?.trim()&&journal.gradok&&gradCount()===gradWork.length
+ function refresh(){
+  $('submitGrad').disabled=!complete()||!!journal.gradFinal
+  app.querySelector('.gradMeter').textContent=gradStatus()+(journal.gradFinal?' · Autoavaliação salva.':complete()?' · Tudo preenchido.':' · Informe a versão, preencha os sete registros e confirme o teste.')
+ }
+ for(const field of app.querySelectorAll('[data-grad]')){
+  const key='grad'+field.dataset.grad,prop=field.type==='checkbox'?'checked':'value'
+  field[prop]=journal[key]??(prop==='checked'?false:'')
+  field.oninput=()=>{journal.gradFinal=false;writeNote(key,field[prop]);refresh()}
+ }
+ $('submitGrad').onclick=()=>{if(complete()){writeNote('gradFinal',true);refresh()}}
+ refresh()
+}
+function projectBrief(i){
+ const [name,type,refs,goal,checks,variation,tip]=games[i]
+ const stage=projectPhase(i)
+ const heading=stage<=6?'Está pronto quando…':stage<=9?'Restrições técnicas':'Resultado esperado'
+ const list=stage>=10?'<p>'+checks.map(x=>x+'.').join(' ')+'</p>':'<ul>'+checks.map(x=>'<li>'+x+'</li>').join('')+'</ul>'
+ const release=type==='Jogo completo'?'<p>Entregue uma partida jogável do início ao fim, com objetivo, condição de encerramento e revanche sem reiniciar o servidor.</p>':''
+ return release+(games[i][8]?'<p>'+games[i][8]+'</p>':'')+'<section class="targets"><h2>'+heading+'</h2>'+list+'</section>'+(stage<=3&&tip?'<details class="tip"><summary>Ver uma dica</summary><p>'+tip+'</p></details>':'')
+}
 const requirements=games.map(g=>g[2].split(',').map(Number))
 const missing=i=>requirements[i].filter(n=>!done.has(n-1))
 const fresh=i=>!missing(i).length&&!Object.keys(labState(i+1)).length
@@ -6206,29 +6983,30 @@ const projectOrder=games.map((_,i)=>i).sort((a,b)=>Math.max(...requirements[a])-
 const priority=i=>missing(i).length?2:fresh(i)?0:1
 function glow(){
  const link=$('nav').querySelector('a[href="#/projetos"]')
- const count=projectOrder.filter(fresh).length
+ const count=projectOrder.filter(fresh).length+Number(gradNew())
  link.classList.toggle('lit',count>0)
  link.innerHTML='Projetos'+(count?'<b aria-hidden="true">'+count+'</b>':'')
  link.setAttribute('aria-label',count?'Projetos, '+count+(count===1?' novo projeto':' novos projetos'):'Projetos')
 }
 function unlocked(n){
  const list=projectOrder.filter(i=>requirements[i].includes(n+1)&&!missing(i).length)
- return list.length?'<div class="unlocked" id="ready">Você já pode construir '+list.map(i=>'<a href="#/projeto/'+(i+1)+'">'+games[i][0]+' '+ic('arrow')+'</a>').join('')+'</div>':''
+ const final=finalRefs.includes(n+1)&&!gradPending().length?'<a href="#/graduacao">Projeto de graduação '+ic('arrow')+'</a>':''
+ return final||list.length?'<div class="unlocked" id="ready">Você já pode construir '+list.map(i=>'<a href="#/projeto/'+(i+1)+'">'+games[i][0]+' '+ic('arrow')+'</a>').join('')+final+'</div>':''
 }
 const lockLabel=i=>missing(i).length?'Falta'+(missing(i).length===1?' a aula ':'m concluir '+missing(i).length+' aulas · até a ')+pad(Math.max(...missing(i))):fresh(i)?'Novo projeto':level(i+1)
 function projectView(i,part){
  const [name,type,refs,goal,checks,variation,tip]=games[i],id=i+1
  const pending=missing(i)
- const top='<article class="labs gamepage"><div class="labhead"><a class="link" href="#/projetos">← Projetos</a><a class="link" href="#/portfolio">Meu portfólio</a></div><img class="gamecover" src="'+pictures[i]+'" alt=""><p class="kicker">'+type+'</p><h1 tabindex="-1">'+name+'</h1><p>'+goal+'</p>'
+ const top='<article class="labs gamepage"><div class="labhead"><a class="link" href="#/projetos">← Projetos</a><a class="link" href="#/portfolio">Meu portfólio</a></div><img class="gamecover" src="'+pictures[i]+'" alt=""><p class="kicker">'+type+' · Fase '+pad(projectPhase(i))+'</p><h1 tabindex="-1">'+name+'</h1><p>'+goal+'</p>'
  if(pending.length){
   app.innerHTML=top+'<h2>Projeto bloqueado</h2><p>Conclua '+(pending.length===1?'esta aula':'estas aulas')+' para liberar o projeto.</p>'+pending.map(n=>'<p><a class="link" href="#/aula/'+n+'">Aula '+pad(n)+' · '+escapeLuau(nameOf(n-1))+' '+ic('arrow')+'</a></p>').join('')+'</article>'
   return
  }
  if(fresh(i))writeNote('lab'+id,{opened:true})
  glow()
- app.innerHTML=top+'<section class="targets"><h2>Está pronto quando…</h2><ul>'+checks.map(t=>'<li>'+t+'</li>').join('')+'</ul></section><details class="tip"><summary>Ver uma dica</summary><p>'+tip+'</p></details><details class="log" '+(part===5?'open':'')+'><summary>Registrar no portfólio · opcional</summary>'+bookFields(id,checks)+'</details><details><summary>Desafio extra</summary><p>'+variation+'</p></details></article>'
+ app.innerHTML=top+projectBrief(i)+'<details class="log" '+(part===5?'open':'')+'><summary>Registrar no portfólio · opcional</summary>'+bookFields(id,checks)+'</details>'+(projectPhase(i)<10?'<details><summary>Desafio extra</summary><p>'+variation+'</p></details>':'')+'</article>'
 }
-let genre='Todos',projectQuery=''
+let projectQuery=''
 const labState=(id)=>journal['lab'+id]||{}
 function saveLab(id,field,value){
  const next={...labState(id),[field]:value}
@@ -6245,19 +7023,22 @@ function level(id){
  return !v.stale&&v.review?.trim()?'Revisão registrada':'Adaptado'
 }
 function catalogGames(){
- app.innerHTML='<section class="labs"><div class="labhead"><h1 tabindex="-1">Projetos</h1><a class="link" href="#/portfolio">Meu portfólio '+ic('arrow')+'</a></div><p class="subLab">'+projectOrder.filter(i=>!missing(i).length).length+' de '+games.length+' projetos liberados. Conclua as aulas indicadas para desbloquear os próximos.</p><div class="labfilters"><input type="search" aria-label="Buscar projeto" placeholder="Buscar jogo ou mecânica"><select aria-label="Filtrar por gênero">'+['Todos',...new Set(games.map(g=>g[1]))].map(x=>'<option value="'+x+'">'+(x==='Todos'?'Todos os gêneros':x)+'</option>').join('')+'</select></div><div class="labgrid"></div></section>'
- const input=app.querySelector('input'),select=app.querySelector('select')
- input.value=projectQuery;select.value=genre
+ app.innerHTML='<section class="labs"><div class="labhead"><h1 tabindex="-1">Projetos</h1><a class="link" href="#/portfolio">Meu portfólio '+ic('arrow')+'</a></div><p class="subLab">'+projectOrder.filter(i=>!missing(i).length).length+' de '+games.length+' projetos liberados. A ajuda diminui conforme a fase de cada projeto.</p>'+gradLink()+'<div class="labfilters"><input type="search" aria-label="Buscar projeto" placeholder="Buscar jogo ou mecânica"><select aria-label="Tipo de projeto"><option value="">Todos os tipos</option>'+tracks.map(x=>'<option>'+x+'</option>').join('')+'</select><select aria-label="Fase do projeto"><option value="">Todas as fases</option>'+Array.from({length:12},(_,i)=>'<option value="'+(i+1)+'">Fase '+pad(i+1)+'</option>').join('')+'</select><label><input type="checkbox"> Só liberados</label></div><div class="labgrid"></div></section>'
+ const input=app.querySelector('input'),[select,phaseSelect]=app.querySelectorAll('select'),available=app.querySelector('input[type=checkbox]')
+ input.value=projectQuery;select.value=trackFilter;phaseSelect.value=phaseFilter;available.checked=onlyAvailable
  function update(){
   const matches=[...projectOrder].sort((a,b)=>priority(a)-priority(b)).map(i=>{
    const [name,type,refs,goal]=games[i]
-   if(genre!=='Todos'&&type!==genre||!norm([name,type,goal,i===0?'skillshot moba':i===3?'teleport dados lobby':i===4?'tower defense':''].join(' ')).includes(norm(projectQuery.trim())))return ''
-   return '<a class="gamecard '+(missing(i).length?'locked':fresh(i)?'newGame':'')+'" href="#/projeto/'+(i+1)+'"><img loading="lazy" alt="" src="'+pictures[i]+'"><div><span>'+type+'</span><h2>'+name+'</h2><p>'+goal+'</p><strong>'+(missing(i).length?'<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3"/></svg>':'')+lockLabel(i)+' '+ic('arrow')+'</strong></div></a>'
+   if(trackFilter&&trackFilter!==type||phaseFilter&&projectPhase(i)!==Number(phaseFilter)||onlyAvailable&&missing(i).length)return ''
+   if(!norm([name,type,goal,games[i][7],i===0?'skillshot moba':i===3?'teleport dados lobby':i===4?'tower defense':''].join(' ')).includes(norm(projectQuery.trim())))return ''
+   return '<a class="gamecard '+(missing(i).length?'locked':fresh(i)?'newGame':'')+'" href="#/projeto/'+(i+1)+'"><img loading="lazy" alt="" src="'+pictures[i]+'"><div><span>'+type+' · Fase '+pad(projectPhase(i))+'</span><h2>'+name+'</h2><p>'+goal+'</p><strong>'+(missing(i).length?'<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3"/></svg>':'')+lockLabel(i)+' '+ic('arrow')+'</strong></div></a>'
   }).join('')
-  app.querySelector('.labgrid').innerHTML=matches||'<p role="status">Nenhum projeto encontrado. Troque o gênero ou a busca.</p>'
+  app.querySelector('.labgrid').innerHTML=matches||'<p role="status">Nenhum projeto encontrado. Ajuste os filtros ou a busca.</p>'
  }
  input.oninput=()=>{projectQuery=input.value;update()}
- select.onchange=()=>{genre=select.value;update()}
+ select.onchange=()=>{trackFilter=select.value;update()}
+ phaseSelect.onchange=()=>{phaseFilter=phaseSelect.value;update()}
+ available.onchange=()=>{onlyAvailable=available.checked;update()}
  update()
 }
 function bookFields(id,checks){
@@ -6277,12 +7058,12 @@ document.addEventListener('input',e=>{
 })
 function labPortfolio(){
  const row=(id,title,href)=>'<a href="'+href+'"><b>'+title+'</b><span>'+(typeof id==='number'?lockLabel(id-1):level(id))+'</span></a>'
- app.innerHTML='<section class="labs portfolioLab"><a class="link" href="#/projetos">← Projetos</a><h1 tabindex="-1">Meu portfólio</h1><p>Os XP contam aulas concluídas. Aqui você acompanha o que já construiu, adaptou e apresentou. Os registros são pessoais, sem certificação automática.</p><h2>Desafios das fases</h2>'+missions.map(([title],i)=>row("f"+i,title,'#/desafio/'+(i+1))).join('')+'<h2>Projetos</h2>'+projectOrder.map(i=>row(i+1,games[i][0],'#/projeto/'+(i+1)+'/5')).join('')+'</section>'
+ app.innerHTML='<section class="labs portfolioLab"><a class="link" href="#/projetos">← Projetos</a><h1 tabindex="-1">Meu portfólio</h1><p>Os XP contam aulas concluídas. Aqui você acompanha o que já construiu, adaptou e apresentou. Os registros são pessoais, sem certificação automática.</p>'+gradLink()+'<h2>Desafios das fases</h2>'+missions.map(([title],i)=>row("f"+i,title,'#/desafio/'+(i+1))).join('')+'<h2>Projetos</h2>'+projectOrder.map(i=>row(i+1,games[i][0],'#/projeto/'+(i+1)+'/5')).join('')+'</section>'
 }
 function phaseLab(i){
  const [name,base,goal,criteria]=missions[i]
  const id='f'+i
- app.innerHTML='<article class="labs gamepage"><a href="#/portfolio" class="link">← Meu portfólio</a><p class="kicker">Fase '+pad(i+1)+' · Sem roteiro</p><h1 tabindex="-1">'+name+'</h1><p>'+goal+'</p><h2>O que demonstrar</h2><p>'+criteria+'</p><details><summary>Preciso de uma referência</summary><p>Registre primeiro onde travou. Volte ao projeto da '+linkLesson(24*(i+1))+' e procure a parte sobre '+base.toLowerCase()+'. Depois feche o roteiro e repita com uma condição diferente.</p></details>'+bookFields(id,['Reproduzi o resultado descrito acima','Demonstrei também uma tentativa que deve falhar','Refiz a demonstração após reiniciar'])+'</article>'
+ app.innerHTML='<article class="labs gamepage"><a href="#/portfolio" class="link">← Meu portfólio</a><p class="kicker">Fase '+pad(i+1)+' · Sem roteiro</p><h1 tabindex="-1">'+name+'</h1><p>'+goal+'</p><h2>O que demonstrar</h2><p>'+criteria+'</p>'+(i<3?'<details><summary>Preciso de uma referência</summary><p>Registre primeiro onde travou. Volte ao projeto da '+linkLesson(24*(i+1))+' e procure a parte sobre '+base.toLowerCase()+'. Depois feche o roteiro e repita com uma condição diferente.</p></details>':'')+bookFields(id,['Reproduzi o resultado descrito acima','Demonstrei também uma tentativa que deve falhar','Refiz a demonstração após reiniciar'])+'</article>'
 }
 function linkLesson(n){return '<a class="link" href="#/aula/'+n+'">Aula '+n+'</a>'}
 
@@ -6292,13 +7073,14 @@ quiet5=false;document.body.classList.remove('quiet5')
 let h=location.hash.replace(/^#\/?/,'').split('/'),k=h[0],n=+h[1]-1
 if(/^f\d+$/.test(k)){n=+k.slice(1)-1;k='f'}
 page=(k==='aula'&&Number.isInteger(n)&&n>=0&&n<336)?'aula':k==='aulas'||k==='f'?'aulas':'home'
-if(['projetos','portfolio','desafio','projeto'].includes(k))page='labs'
+if(['projetos','portfolio','desafio','projeto','graduacao'].includes(k))page='labs'
  document.body.classList.toggle('hub',page!=='aula');document.body.classList.toggle('five',page==='aula');$('nav').innerHTML='<a href="#/" class="'+(page==='home'?'on':'')+'">'+ic('home')+'Início</a><a href="#/aulas" class="'+(page==='aula'||page==='aulas'?'on':'')+'">'+ic('book')+'Aulas</a><a href="#/projetos" class="'+(page==='labs'?'on':'')+'">Projetos</a>'
 glow();display5()
 if(page==='labs'){
  $('nav').querySelector('.on')?.setAttribute('aria-current','page')
  window.onresize=null
  if(k==='projeto'&&games[n])projectView(n,Number(h[2]))
+ else if(k==='graduacao')graduation()
  else if(k==='portfolio')labPortfolio()
  else if(k==='desafio'&&missions[n])phaseLab(n)
  else catalogGames()
