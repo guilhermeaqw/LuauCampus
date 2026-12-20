@@ -417,6 +417,27 @@ html:has(#award[open]){overflow:hidden}
 .labs .labsteps{font-size:min(1em,18px)}
 .labs .labfilters{margin-top:18px}
 .labs .gamecover{box-shadow:var(--sm)}
+#nav a.lit{color:var(--red);box-shadow:0 0 0 1px #f06b555c,0 3px 16px #f45b4236}
+#nav a.lit b{font-size:12px;line-height:19px;text-align:center;min-width:19px;padding:0 4px;border-radius:20px;background:#b83427;color:white;margin-left:3px}
+#award .unlocked{padding:13px;background:var(--light);border-radius:16px;color:var(--grey);margin:12px 0 20px;font-size:15px}
+#award .unlocked a{display:flex;align-items:center;justify-content:center;gap:8px;font-size:18px;font-weight:750;color:var(--red);padding:6px;text-decoration:none}
+.labs .targets{margin:26px 0}
+.targets li{padding:4px 0}
+.targets li::marker{color:var(--green)}
+.targets ul{padding-left:1.3em}
+.labs .log label{display:block;margin:16px 0}
+.labs summary{font-weight:650;min-height:32px}
+.labs summary:focus-visible{outline:3px solid var(--red);outline-offset:4px}
+.gamecard.locked img{filter:saturate(.4)}
+.gamecard.locked strong{color:var(--grey)}
+.gamecard.newGame{outline:2px solid var(--green)}
+.gamecard.newGame strong{color:var(--green)}
+.gamecard strong{display:flex;gap:6px;align-items:center}
+@media(max-width:380px){body header #nav a.lit b{position:absolute;right:-7px;top:-6px}body header #nav a.lit{position:relative}}
+.labs.gamepage details:is(.tip,.log,.log+details){background:none;box-shadow:none;border-radius:0;margin:0}
+.labs.gamepage details:is(.tip,.log,.log+details)>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0}
+.labs.gamepage details:is(.tip,.log,.log+details)>summary::after{content:'+';font-size:1.25em}
+.labs.gamepage details[open]:is(.tip,.log,.log+details)>summary::after{content:'−'}
 </style><template id="studentPic"><img alt="" class="student" src="assets/campus/97438b066924a2f2.png"></template><!--Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
