@@ -479,6 +479,30 @@ html:has(#award[open]){overflow:hidden}
 .hub .shelfNav .firstScene{width:100%;max-height:39vh;object-fit:contain;margin:18px auto 0}
 .hub .directory .firstScene{width:69px;top:-18px;transform:none}
 @media(max-width:420px){.hub .directory .firstScene{width:62px;top:-16px}}
+html.dark,html.dark body.five{--bg:#1b1b1b;--light:#272727;--hi:#303030;--lo:#101010;--ink:#f4f4f4;--grey:#bdbdbd;--line:#404040;--red:#ff9082;--dim:#dedede;--wash:#422825;--focus:#ffaf9d;--sm:0 4px 9px #0005;--shadow:0 8px 22px #0006;--in:inset 0 2px 6px #0006;background:var(--bg)}
+html.dark .five .steps5 [aria-current],html.dark .five header nav a.on,html.dark .five .circle,html.dark .five .steps5 button:not([aria-current]) span,html.dark .five .lessonPager a{background:#292929;box-shadow:var(--sm)}
+html.dark .five .steps5 [aria-current]{box-shadow:var(--shadow)}
+html.dark .five .steps5 [aria-current] span,html.dark body.five .foot5 .btn,html.dark .five #nav a.lit{box-shadow:0 5px 12px #0005}
+html.dark .five .snippet5{background:#101010;box-shadow:inset 0 0 0 1px #373737,0 3px 9px #0003}
+html.dark .five .bar5{background:#444}
+html.dark .five .bar5 div{background:#ff7666}
+html.dark .five .art{box-shadow:0 6px 15px #0005}
+
+html.dark body.hub,html.dark body.five{--bg:#1b1b1b;--light:#272727;--hi:#303030;--lo:#101010;--ink:#f4f4f4;--grey:#bdbdbd;--line:#404040;--red:#ff9082;--dim:#dedede;--wash:#422825;--focus:#ffaf9d;background:var(--bg)}
+html.dark .hub header nav a.on,html.dark .hub header .circle{background:#292929;box-shadow:var(--sm)}
+html.dark :is(.btn,.primary,.start img,.student,.medal,.terminal24){box-shadow:var(--sm)}
+html.dark .hub .student{filter:drop-shadow(0 9px 7px #0004);box-shadow:none}
+html.dark #nav a.lit,html.dark #results .unit.here,html.dark .labs .gamecard.spotlight{box-shadow:var(--shadow)}
+html.dark #nav a.lit{outline:1px solid var(--red)}
+html.dark #award{box-shadow:0 22px 70px #0009}
+html.dark #award::backdrop{background:#0009}
+html.dark .five .record select option,html.dark option{color:var(--ink);background:var(--light)}
+html.dark .hub :is(.find,select,.labfilters input:not([type=checkbox]),textarea){background:#202020;color:var(--ink);border-color:#505050}
+html.dark :is(input,textarea)::placeholder{color:#bdbdbd}
+html.dark .hub .labs .later:not(:hover,:focus-visible){border-color:var(--line)}
+html.dark .hub .lineMeter progress{background:#444}
+html.dark .hub .lineMeter progress::-webkit-progress-bar{background:#444}
+
 </style><template id="studentPic"><img alt="" class="student" src="assets/campus/97438b066924a2f2.png"></template><!--Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
