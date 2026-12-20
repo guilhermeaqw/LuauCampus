@@ -587,7 +587,7 @@ if(n>=0&&n<336){
  activeLesson=n
  let savedStep=0
  try{savedStep=Number(localStorage.getItem('campus.step'+(n+1)))}catch{}
- return renderFive(savedStep)
+ return renderFive(arrowEntry?.hash===location.hash?arrowEntry.step:savedStep)
 }
 const m=mods[mid(n)],yes=done.has(n),title=nameOf(n)
 app.innerHTML='<div class="row crumb"><a class="link" href="#/f/'+(m.f+1)+'">← '+modCode(m.id)+'</a><a class="info" href="#/aulas">Grade completa</a></div><article class="reader panel fullUnit">'+($('art'+(n+1))?.innerHTML||'')+'<div class="eyebrow">Aula '+String(n+1).padStart(3,'0')+' · '+modCode(m.id)+'</div><h1>'+title+'</h1><p class="objective">'+escapeLuau(m.less[n%6])+'</p>'+(current()>=0&&n>current()&&!done.has(n)?'<a class="backtrack" href="#/aula/'+(current()+1)+'">Voltar à primeira aula pendente · '+(current()+1)+'</a>':'')+'<div class="copy">'+(n>=24?'<p class="formatHint">Guia curto · Conceito e prática</p>':'')+guide(n)+'</div><div class="action"><button class="chip" aria-pressed="'+yes+'" data-click="lesson" data-lesson="'+n+'">'+(yes?'✓ Concluída · desfazer':'Marcar como concluída')+'</button></div>'+lessonPager(n)+'</article>'
@@ -683,6 +683,21 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&document.body.classList.contains('five')&&$('rail5').classList.contains('expanded')){
  const b=$('rail5').querySelector('.mobile5');b.click();b.focus()
  }
+})
+
+let arrowEntry=null
+document.addEventListener('keydown',e=>{
+ if(page!=='aula'||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.isComposing||award.open)return
+ if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return
+ if(e.target.isContentEditable||e.target.closest('input,textarea,select,dialog,video,audio,[role=slider],[role=tablist],[role=combobox],[role=menu],pre'))return
+ const forward=e.key==='ArrowRight',step=step5+(forward?1:-1)
+ e.preventDefault()
+ if(e.repeat||arrowEntry)return
+ if(step>=0&&step<4)return renderFive(step,true)
+ const link=app.querySelector('.lessonPager '+(forward?'.forward':'.previous'))
+ if(!link)return
+ if(link.hash.startsWith('#/aula/'))arrowEntry={hash:link.hash,step:forward?0:3}
+ location.hash=link.hash
 })
 
 let step5=0, activeLesson=0
@@ -5564,7 +5579,7 @@ function renderFive(k=step5,moving=false){
  const gradAction=number>=265&&number<=288&&step5===3?'<a class="phaseChallenge" href="#/graduacao">Projeto de graduação · Meu jogo →</a>':''
  const body=teach(number,step5,lessonBody)+extension+phaseLink+more+gradAction+(phaseTwo[number]&&number%6===0&&step5===3?logbook(number):''),yes=done.has(activeLesson),pos=step5+1
  app.innerHTML='<div id="rail5"><button class="mobile5" aria-controls="fiveMenu" aria-expanded="false" data-click="this15">'+lessonName+' <small>Etapa '+pos+'/4 ▾</small></button><div class="desk5"><div class="label5">Aula '+pad(number)+'</div><p class="lessonname">'+lessonName+'</p><div class="progress5"><span>Etapa atual</span><span>'+pos+' de 4</span></div></div><div class="bar5" aria-hidden="true"><div style="width:'+pos*25+'%"></div></div><div id="fiveMenu" class="steps5" role="navigation" aria-label="Etapas da aula">'+parts.map((part,i)=>'<button '+(i===step5?'aria-current="step"':'')+' data-click="step" data-step="'+i+'"><span>'+(i+1)+'</span>'+part[0]+'</button>').join('')+'</div><div class="module5"><a href="#/f/'+(mods[mid(activeLesson)].f+1)+'">← '+modCode(mid(activeLesson))+'</a><small>'+count(mid(activeLesson))+' de 6 aulas concluídas · '+pct(6-count(mid(activeLesson)),6)+' restante</small></div></div>'+
- '<article id="text5" aria-labelledby="title5">'+(step5===0?(number>=50?'<img class="art" alt="" src="'+modulePictures[mid(activeLesson)-8]+'"><p class="mission">Projeto · '+escapeLuau(modTasks[mid(activeLesson)].name)+'</p>':($('art'+number)?.innerHTML||'')):'')+'<div class="chapterTitle"><div class="label5">Etapa '+pos+' de 4 &nbsp; / &nbsp; '+label+'</div><button id="focusMode5" class="quietToggle" data-click="mode16" title="Ocultar imagem e navegação"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5M8 12h8"/></svg><span><span class="long5">Modo </span>foco</span></button></div><h1 id="title5" tabindex="-1"><span class="vh5">Aula '+number+', '+lessonName+'. Etapa '+pos+' de 4. </span>'+title+'</h1><div class="reading5">'+body+'<details><summary>'+tip+'</summary>'+help+'</details></div><div class="foot5">'+(step5?'<button class="prev5" data-click="renderFive17">← Etapa anterior</button>':'')+(step5<3?'<button class="btn" data-click="renderFive18"><span class="vh5">Próximo passo, </span>'+parts[step5+1][0]+' '+ic('arrow')+'</button>':(yes?'<button class="prev5" data-click="complete19">✓ Concluída · desfazer</button>':'<button class="btn" data-click="complete20">Concluir aula '+ic('tick')+'</button>'))+'</div>'+lessonPager(activeLesson)+'</article>'
+ '<article id="text5" aria-keyshortcuts="ArrowLeft ArrowRight" aria-labelledby="title5">'+(step5===0?(number>=50?'<img class="art" alt="" src="'+modulePictures[mid(activeLesson)-8]+'"><p class="mission">Projeto · '+escapeLuau(modTasks[mid(activeLesson)].name)+'</p>':($('art'+number)?.innerHTML||'')):'')+'<div class="chapterTitle"><div class="label5">Etapa '+pos+' de 4 &nbsp; / &nbsp; '+label+'</div><button id="focusMode5" class="quietToggle" data-click="mode16" title="Ocultar imagem e navegação"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5M8 12h8"/></svg><span><span class="long5">Modo </span>foco</span></button></div><h1 id="title5" tabindex="-1"><span class="vh5">Aula '+number+', '+lessonName+'. Etapa '+pos+' de 4. </span>'+title+'</h1><div class="reading5">'+body+'<details><summary>'+tip+'</summary>'+help+'</details></div><div class="foot5">'+(step5?'<button class="prev5" data-click="renderFive17">← Etapa anterior</button>':'')+(step5<3?'<button class="btn" data-click="renderFive18"><span class="vh5">Próximo passo, </span>'+parts[step5+1][0]+' '+ic('arrow')+'</button>':(yes?'<button class="prev5" data-click="complete19">✓ Concluída · desfazer</button>':'<button class="btn" data-click="complete20">Concluir aula '+ic('tick')+'</button>'))+'</div>'+lessonPager(activeLesson)+'</article>'
  if(moving){window.scrollTo(0,0);focus5()}
 }
 
@@ -7096,6 +7111,7 @@ function phaseLab(i){
 function linkLesson(n){return '<a class="link" href="#/aula/'+n+'">Aula '+n+'</a>'}
 
 function route(){
+if(arrowEntry?.hash!==location.hash)arrowEntry=null
 if(award.open)award.close()
 quiet5=false;document.body.classList.remove('quiet5')
 let h=location.hash.replace(/^#\/?/,'').split('/'),k=h[0],n=+h[1]-1
@@ -7117,7 +7133,7 @@ if(page==='labs'){
  window.scrollTo(0,0)
  return
 }
-if(page==='home')home();else if(page==='aulas'){phase=k==='f'&&Number.isInteger(n)&&n>=0&&n<13?n:-1;filter='Todas';query='';defaultModules();library()}else{reader(n)}
+if(page==='home')home();else if(page==='aulas'){phase=k==='f'&&Number.isInteger(n)&&n>=0&&n<13?n:-1;filter='Todas';query='';defaultModules();library()}else{reader(n);arrowEntry=null}
 document.title='Luau Campus • '+(page==='home'?'Início':page==='aulas'?'Aulas':nameOf(n));window.scrollTo(0,0)
 if(page==='aulas')locateLesson()
 if(page==='aula'){const h=app.querySelector('h1');h.tabIndex=-1;h.focus({preventScroll:true})}}
