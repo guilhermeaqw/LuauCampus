@@ -841,7 +841,7 @@ function outcome(t){return '<p class="result5">'+escapeLuau(t)+'</p>'}
 function revealRequest(){
  writeNote('frozen',true)
  if(!journal.variant)writeNote('variant',String(1+Math.floor(Math.random()*3)))
- renderFive(0,true)
+ renderFive(step5,true)
 }
 function briefFor(id){
  if(id<283||id>288)return ''
@@ -849,7 +849,7 @@ function briefFor(id){
  return outcome('Pedido da equipe — '+['','Transforme uma vantagem pessoal em recurso coletivo que expire no final da rodada. Quem entrar depois também recebe o efeito.','Compartilhe um recurso entre aliados até o fim da rodada. Ao trocar de equipe, o jogador perde imediatamente o acesso anterior.','Converta um bônus pessoal em uma carga coletiva por rodada. Dois aliados podem pedi-la ao mesmo tempo, mas só o primeiro consome a carga.'][journal.variant||1])
 }
 function trailPicker(){
- return '<div class="record">'+selectElective().replace('choose(+this.value)','pickTrail(+this.value)')+'</div>'
+ return '<div class="record">'+selectElective().replace('choose8','pickTrail')+'</div>'
 }
 function pickTrail(id){
  elective=id;save();renderFive(step5)
@@ -945,38 +945,1465 @@ const workbench=[
 'Use perfis, ofertas e recibos inteiramente fictícios. Mantenha todas as simulações no Studio.',
 'Crie a cena com peças nativas e uma câmera fixa. Nenhuma importação é necessária para completar o projeto.'
 ]
-function laterSteps(n){
- const id=n+1,k=mid(n),idx=n%6,task=modTasks[k],m=mods[k],unit=task.units[idx]
- const [idea,practice,sample]=unit,lab=workshops[id],caseText=labCases[k-4][idx],ref=linksToPractice[id]
- const intro=(ref?'<a class="link" href="#/aula/'+ref+'">Retomar '+pad(ref)+' · '+nameOf(ref)+'</a>':'')
- const start=(id===265||id===270?trailPicker():'')+briefFor(id)+para(idea)+intro+'<details><summary>Onde montar no Studio?</summary>'+para(workbench[k-4])+'</details>'
- const build=plan(id)
- const more=lab?outcome(lab[1]):outcome(caseText)
- const setup=workbench[k-4]
- const useCase=para(caseText)
- const hints=[
- 'Mostre a condição inicial antes de executar a primeira ação. Assim você distingue um erro de montagem de um erro na regra.',
- 'Mantenha a entrada anterior e altere só um valor. Observe qual parte do resultado responde a essa mudança.',
- 'Isole a parte que decide o resultado. Registre as entradas dela antes de ligar os efeitos ou a interface.',
- 'Repita a ação depois de reiniciar. Depois repita sem reiniciar e procure diferenças de estado.',
- 'Refaça a sessão com uma entrada no limite. Guarde o primeiro ponto em que o resultado se afasta do esperado.',
- 'Comece com o menor caso que demonstra o recurso. Integre os demais somente depois de conseguir repetir esse resultado.'
- ]
- const exampleBody=build?(lab&&[74,82,110,116,145,157,168,198,200,313].includes(id)?para(lab[0]):'')+build:useCase
- const independent=idx===5?finalTask(id):para(practice)+finalTask(id)
- const ask=idx===5?para(practice)+(build?useCase:''):build?useCase:para(practice)
- const extra=idx===5?independent:build?independent:para(milestones[k])+finalTask(id)
- const resume=milestones[k]
- return [
- ['Objetivo',m.less[idx],start,'Qual é a meta do módulo?',para(task.goal)],
- [build?'Construção':'Caso prático',build?nameOf(n):task.name,exampleBody,shortRefs[id]?'Pista de sintaxe':build?'O que observar?':'Onde começar?',refHint(id,build?more:para(setup))],
- ['Na prática',build?'Observe o resultado':nameOf(n),ask,'Uma pista',para(hints[idx])+(lab?more:'')],
- [idx===5?'Entrega':'Integração',idx===5?'Conclua '+task.name:'Aplique em '+task.name,extra,'Como conferir?',idx===5?para(hints[idx]):build?para(task.goal):outcome(caseText)]
+const fieldCases={
+ "49": [
+  "Uma etiqueta para duas lojas",
+  "Mude 40 para 25 no catálogo",
+  "Loja e Quiosque passam a mostrar 25 porque consultam a mesma função."
+ ],
+ "50": [
+  "O catálogo carregou de novo?",
+  "Dois scripts do servidor pedem o mesmo Arsenal",
+  "A inicialização ocorre uma vez. Se Arsenal também precisar da Loja, extraia a parte comum para um terceiro módulo."
+ ],
+ "51": [
+  "Um preço com aspas",
+  "Com --!strict, atribua \"40\" a um campo declarado number",
+  "O editor aponta a atribuição. Converta na entrada e trate nil antes de usar o preço."
+ ],
+ "52": [
+  "Uma espada sem descrição",
+  "Declare descricao como string? e deixe o campo ausente",
+  "O nome continua obrigatório. Mostre um texto padrão só quando faltar a descrição."
+ ],
+ "53": [
+  "Uma compra recusada",
+  "Separe os resultados por um campo ok com valores literais true e false",
+  "Leia o motivo no ramo de falha e o saldo no de sucesso. Exporte o tipo para a Loja usar o mesmo contrato."
+ ],
+ "54": [
+  "O tipo de um item novo",
+  "Receba como unknown o valor 40 e depois o texto \"40\"",
+  "Após verificar typeof, só o primeiro entra como número. Com any você perde esse aviso antecipado."
+ ],
+ "55": [
+  "Onde a fila está gastando memória?",
+  "Conte a visita a cada um de 12 nomes e depois copie os 12",
+  "Ambas as operações percorrem a fila. A cópia ainda precisa de 12 posições extras."
+ ],
+ "56": [
+  "Dobrar a arena",
+  "Passe de 8 para 16 jogadores e compare cada jogador com todos, incluindo ele mesmo",
+  "Os pares passam de 64 a 256. Um percurso simples passa de 8 a 16 e uma busca por metades ganha cerca de um passo."
+ ],
+ "57": [
+  "Quem já está inscrito?",
+  "Adicione Ana, Bia e Ana à lista e marque os mesmos nomes em um conjunto",
+  "A lista preserva três chegadas. O conjunto tem duas chaves. Para manter ordem sem repetir, consulte o conjunto antes de inserir."
+ ],
+ "58": [
+  "A quarta chegada",
+  "Em três posições circulares, escreva Ana, Bia, Caio e Dani com substituição do mais antigo",
+  "Dani ocupa a posição física de Ana. Bia é a próxima a sair. Avance o início ao sobrescrever."
+ ],
+ "59": [
+  "A metade certa",
+  "Busque 14 na lista 2, 5, 8, 14, 20",
+  "O meio vale 8. Descarte também o próprio meio ao seguir à direita, ou o intervalo pode parar de diminuir."
+ ],
+ "60": [
+  "Vale ordenar a fila?",
+  "Imagine 30 comparações para preparar os dados e mais 3 por busca, contra 9 por busca direta",
+  "Com cinco buscas há empate em 45. Na sexta, 48 vence 54. Use seus próprios números para decidir."
+ ],
+ "61": [
+  "Toda chave abre a saída?",
+  "Dê uma chave azul ao personagem e exija a vermelha na saída",
+  "Ter alguma chave é insuficiente. Um único caso contrário derruba a afirmação universal."
+ ],
+ "62": [
+  "Uma sala com duas entradas",
+  "Ligue A a B e C, e B a C",
+  "Marque C ao enfileirar. Ao sair de B, C já está marcada mesmo que ainda não tenha sido visitada."
+ ],
+ "63": [
+  "Qual ramo vem primeiro?",
+  "Na raiz A, visite B antes de C",
+  "Para repetir essa ordem com pilha, empilhe C antes de B. Uma folha encerra a descida."
+ ],
+ "64": [
+  "Uma passagem só de ida",
+  "Registre B na lista de A e deixe vazia a lista de B",
+  "A alcança B. Se a porta permitir volta, registre também A na lista de B."
+ ],
+ "65": [
+  "Menos portas até o tesouro",
+  "Compare A–B–D com A–C–E–D",
+  "A busca em largura chega a D com duas arestas. Guarde o primeiro predecessor de cada sala para reconstruir o caminho."
+ ],
+ "66": [
+  "Um atalho ou um ciclo?",
+  "Compare A→B→C com A→C e depois adicione C→A",
+  "Reencontrar C já encerrada é permitido. Voltar a A ainda na pilha ativa fecha um ciclo."
+ ],
+ "67": [
+  "Uma caixa para cada tipo",
+  "Use a mesma coleção genérica com números e com nomes",
+  "Uma caixa de números recusa uma espada em texto. O parâmetro de tipo liga a entrada à saída."
+ ],
+ "68": [
+  "Três recompensas distintas",
+  "Passe um nome, uma quantidade e um booleano em uma função que repassa os argumentos",
+  "Um pacote de tipos preserva ordem e tipos. Confira se o último retorno não foi perdido ao guardar só o primeiro."
+ ],
+ "69": [
+  "Quem é o dono do golpe?",
+  "Compare arma:usar() com arma.usar(arma)",
+  "As duas chamadas entregam a arma como primeiro argumento. Com ponto sem o argumento, self fica sem o objeto."
+ ],
+ "70": [
+  "Uma raridade herdada",
+  "Defina comum nos padrões de __index e rara apenas na espada",
+  "A chave própria vence. Ao removê-la com nil, a busca volta aos padrões."
+ ],
+ "71": [
+  "Duas varinhas com três cargas",
+  "Use a primeira varinha duas vezes",
+  "Restam 1 e 3. Se ambas ficarem com 1, a carga está sendo compartilhada junto com a regra."
+ ],
+ "72": [
+  "O último uso",
+  "Gaste a única carga e tente usar o equipamento outra vez",
+  "A primeira chamada termina em zero. A segunda recusa o uso e mantém zero. Essa condição deve valer depois de qualquer chamada."
+ ],
+ "73": [
+  "Uma peça muda de endereço",
+  "Mova Tesouro de Sala para Cofre",
+  "O Parent muda. Uma variável que já guardava a peça continua apontando para a mesma Instance."
+ ],
+ "74": [
+  "O que o jogador enxerga?",
+  "Coloque o molde em ServerStorage e uma cópia em Workspace",
+  "O cliente vê a cópia no cenário quando ela está replicada. Dados compartilhados em ReplicatedStorage também chegam ao cliente."
+ ],
+ "75": [
+  "A origem da mensagem",
+  "Inicie dois clientes e registre uma mensagem de inicialização por ambiente",
+  "Espere um início no servidor e um em cada cliente. Confira a origem no Output antes de concluir que houve duplicação."
+ ],
+ "76": [
+  "Molde intacto",
+  "Crie três cópias da sala e destrua a segunda",
+  "Duas continuam no cenário. Para gerar outra, clone o molde guardado e confira o Parent da nova cópia."
+ ],
+ "77": [
+  "Uma porta atrasada",
+  "Aguarde por dois segundos uma porta que só chega no terceiro",
+  "Trate o retorno nil antes de acessar propriedades. Uma busca imediata com FindFirstChild também pode encontrar a porta depois."
+ ],
+ "78": [
+  "O clone invisível",
+  "Faça duas tentativas de Clone, com Archivable ligado e desligado no objeto raiz",
+  "Na primeira, a cópia começa sem Parent. Na segunda, Clone pode devolver nil. Confira o retorno antes de posicionar."
+ ],
+ "79": [
+  "Portas com ritmos próprios",
+  "Use durações de 1 e 4 segundos em duas portas",
+  "Um segundo depois, só a primeira deve fechar. Reveja a leitura do atributo se as duas usarem o último valor."
+ ],
+ "80": [
+  "Uma mudança durante a partida",
+  "Troque Duracao de 2 para 5 com o jogo rodando",
+  "O sinal indica a mudança. Leia o valor atualizado com GetAttribute e decida se afeta esta abertura ou a próxima."
+ ],
+ "81": [
+  "A porta recém-criada",
+  "Marque duas portas antes de iniciar e uma terceira durante Play",
+  "A consulta inicial encontra duas. O sinal de adição cobre a terceira. Registre cada referência uma vez."
+ ],
+ "82": [
+  "Dois caminhos para o mesmo objeto",
+  "Passe a mesma porta duas vezes pela função de registro",
+  "Um toque produz uma ação. Use a própria peça como chave para reconhecer um registro já existente."
+ ],
+ "83": [
+  "Uma porta aposentada",
+  "Remova a tag, toque a porta e reaplique a tag",
+  "Durante a remoção não há ação. Depois, apenas uma. Limpe a referência da conexão além de desconectá-la."
+ ],
+ "84": [
+  "A primeira rodada",
+  "Comece com três portas e registre o total na largada",
+  "O total precisa ser três já na primeira rodada. Se começar em zero, reúna preparo e início em uma sequência explícita."
+ ],
+ "85": [
+  "Um segundo fora do padrão",
+  "Compare quatro intervalos de 0,25 s com dez de 0,1 s",
+  "Ambos somam um segundo. Contar chamadas como se fossem segundos produz relógios diferentes."
+ ],
+ "86": [
+  "A bomba perdeu um quadro",
+  "Avance um cronômetro de 1 s com intervalos de 0,2, 0,5 e 0,3 s",
+  "O saldo chega perto de zero. Encerre por prazo ou tolerância para evitar depender da igualdade exata entre decimais."
+ ],
+ "87": [
+  "Quem roda primeiro?",
+  "Marque o agendamento, uma tarefa adiada e outra com atraso de um segundo",
+  "A tarefa adiada espera o próximo ciclo de retomada. O prazo de delay é um mínimo. Compare os horários observados."
+ ],
+ "88": [
+  "Uma pausa no desarme",
+  "Suspenda a corrotina depois de cortar o primeiro fio",
+  "A segunda etapa só aparece após nova retomada. Confira o indicador de sucesso devolvido por resume antes de ler o resultado."
+ ],
+ "89": [
+  "O mesmo fusível",
+  "Dois jogadores leem disponível antes de qualquer um reservar",
+  "Se ambos chegam ao prêmio, existe uma pausa entre conferir e reservar. Mova a reserva para antes dessa pausa."
+ ],
+ "90": [
+  "Um alarme da rodada antiga",
+  "Arme a bomba 7, cancele e arme a 8",
+  "Quando chegar o aviso da 7, compare os IDs. Ignorá-lo deve preservar a bomba 8."
+ ],
+ "91": [
+  "Atalhos proibidos",
+  "Tente encerrar a rodada enquanto ela ainda aguarda jogadores",
+  "Rejeite o evento sem mudar o estado. Depois compare com a sequência aguardar, jogar e encerrar."
+ ],
+ "92": [
+  "Dois pedidos de término",
+  "O relógio e a última eliminação encerram a mesma rodada",
+  "O controlador aceita uma única mudança. Premiação e placar observam essa mudança uma vez."
+ ],
+ "93": [
+  "Uma pergunta e dois avisos",
+  "Consulte a contagem e avise som e placar sobre a largada",
+  "A consulta devolve um número diretamente. Cada ouvinte do aviso reage por conta própria no mesmo ambiente."
+ ],
+ "94": [
+  "O segundo decisivo",
+  "Passe 1, 0 e −1 para a regra de encerramento",
+  "A rodada ativa continua com 1 e termina com 0 ou menos. O cálculo precisa funcionar mesmo sem peças na cena."
+ ],
+ "95": [
+  "Encontre a primeira divergência",
+  "Compare dois registros desde a primeira entrada na arena",
+  "Se ambos chegam à largada, investigue o primeiro evento diferente após ela. Use o ID da rodada para separar sessões."
+ ],
+ "96": [
+  "Um evento a mais",
+  "Acrescente um segundo início à sequência válida",
+  "A máquina permanece em jogo. Verifique também se a quantidade de recompensas continua a mesma."
+ ],
+ "97": [
+  "A altura da torre",
+  "Leve o alvo de (2, 5, 3) para (2, 8, 3)",
+  "Apenas Y aumentou. O alvo subiu três studs sem mudar a posição horizontal."
+ ],
+ "98": [
+  "Um triângulo no mapa",
+  "Da origem, mire em (3, 0, 4)",
+  "A distância é 5. Divida cada componente por 5 para obter a direção unitária. Em Luau, os componentes ficam 0.6, 0 e 0.8."
+ ],
+ "99": [
+  "Alvo sobre a torre",
+  "Coloque a mira na mesma posição da base",
+  "A distância é zero. Sem uma direção definida, preserve a última orientação válida."
+ ],
+ "100": [
+  "Um quarto de volta",
+  "Use raio 10 e ângulo de 90 graus no plano XZ",
+  "Com X pelo cosseno e Z pelo seno, X fica perto de zero e Z perto de 10. Converta o ângulo com math.rad."
+ ],
+ "101": [
+  "Um alvo de lado",
+  "Compare direções unitárias à frente, de lado e atrás",
+  "Os produtos escalares são 1, 0 e −1. Um cone frontal estreito só aceita a primeira."
+ ],
+ "102": [
+  "O lado da mira",
+  "Calcule o produto vetorial de X com Y e depois de Y com X",
+  "O primeiro aponta para Z e o segundo para −Z. A ordem decide o sentido da normal."
+ ],
+ "103": [
+  "A frente da plataforma",
+  "Comece com uma peça sem rotação e examine LookVector",
+  "A frente aponta para −Z. Girar em Y altera a frente mesmo sem mover o centro."
+ ],
+ "104": [
+  "Ponto ou direção?",
+  "Translade a plataforma dez studs sem girar",
+  "O ponto local convertido ao mundo acompanha a translação. Uma direção convertida mantém os mesmos componentes."
+ ],
+ "105": [
+  "Girou no lugar ou em órbita?",
+  "Compare girar antes de avançar com avançar antes de girar",
+  "A primeira sequência muda o rumo do deslocamento. Na segunda a plataforma gira já no destino."
+ ],
+ "106": [
+  "A cabine anda de lado",
+  "Mire o pivô para a chegada e compare LookVector com a frente desenhada",
+  "Se o pivô acerta e a cabine não, alinhe a frente do modelo com o eixo local usado pela mira."
+ ],
+ "107": [
+  "Metade do trajeto",
+  "Passe de 0 a 10 com interpolação linear de fator 0,5",
+  "O ponto médio é 5. Repetir metade do restante a cada quadro gera 5, 7,5 e 8,75, com aproximação gradual."
+ ],
+ "108": [
+  "Um freio por segundo",
+  "Comece a 10 studs por segundo e aplique aceleração −2 por três segundos",
+  "A velocidade termina em 4. Se depender da quantidade de quadros, confira onde aplicou o intervalo de tempo."
+ ],
+ "109": [
+  "A carga deslocada",
+  "Prenda dois blocos iguais e dobre a massa do da direita",
+  "O centro combinado se aproxima da direita. Confira se alguma peça foi marcada como sem massa."
+ ],
+ "110": [
+  "Mesmo impulso, outra massa",
+  "Compare projéteis de massas 2 e 4 sob impulso 8 na mesma direção",
+  "As mudanças de velocidade são 4 e 2. Repita sem outras forças nessa direção e compare logo após o disparo."
+ ],
+ "111": [
+  "Dois pontos de conexão",
+  "Mova o Attachment de destino, mantendo a base imóvel",
+  "O alvo da restrição muda. Se o projétil ficar preso, confira se a montagem inteira está ancorada."
+ ],
+ "112": [
+  "Um detector atravessável",
+  "Desligue CanCollide e mantenha CanQuery ligado",
+  "Um raio ainda pode encontrar a peça. Para excluí-la da consulta, verifique também o filtro e CanQuery."
+ ],
+ "113": [
+  "Parceiros de treino",
+  "Faça o projétil ignorar avatares e colidir com o cenário",
+  "O projétil atravessa o grupo dos personagens e para na parede. Verifique o grupo de cada peça."
+ ],
+ "114": [
+  "Quem conta o gol?",
+  "A bola muda de dono físico quando se aproxima de um jogador",
+  "A regra de pontuação continua no servidor. O dono da simulação pode mudar sem ganhar permissão para conceder pontos."
+ ],
+ "115": [
+  "Um inimigo atrás do vidro",
+  "Deixe o alvo dentro da zona com uma barreira consultável entre ele e a torre",
+  "A zona inclui o alvo. O raio encontra a barreira primeiro. Transparência visual não garante passagem do raio."
+ ],
+ "116": [
+  "A primeira reflexão",
+  "Dispare perpendicularmente a um espelho plano",
+  "A direção refletida volta pela mesma linha. Subtraia da direção o dobro de sua projeção sobre a normal."
+ ],
+ "117": [
+  "O canto da área",
+  "Use uma caixa de largura 10 e alvo pequeno a 4 studs do centro em X e em Z",
+  "O ponto cabe na caixa, mas fica a cerca de 5,66 studs do centro. Considere o tamanho das peças ao comparar consultas."
+ ],
+ "118": [
+  "Um tiro rente ao obstáculo",
+  "Passe a trajetória a meio stud da lateral da parede com projétil de raio 1",
+  "A linha central pode passar livre enquanto o volume toca a parede. Comece a varredura fora do obstáculo."
+ ],
+ "119": [
+  "Uma queda em câmera lenta",
+  "Simule gravidade de 20 studs por segundo ao quadrado e velocidade vertical inicial zero",
+  "Após um segundo a queda é 10 studs. Esse é o valor da simulação escolhida. Use a gravidade do cenário ao comparar com Play."
+ ],
+ "120": [
+  "Dois espelhos de frente",
+  "Defina orçamento de quatro segmentos e mire entre os espelhos",
+  "A visualização para no quarto segmento mesmo com novas reflexões possíveis. Conte as consultas por disparo."
+ ],
+ "121": [
+  "Quem escolhe o vencedor?",
+  "Um cliente pede a troca de equipe e mostra a seleção provisória",
+  "A equipe definitiva vem da decisão do servidor. Compare a informação nas duas janelas antes de liberar o nascimento."
+ ],
+ "122": [
+  "Uma bandeira de outra cor",
+  "Mude só a cor local da bandeira de um dos dois clientes",
+  "O outro continua com a versão replicada pelo servidor. Compare a mesma instância em cada contexto."
+ ],
+ "123": [
+  "Um placar, duas pessoas",
+  "Ana marca dois pontos e Bia marca um pela mesma equipe",
+  "O total da equipe vale 3. As linhas individuais mostram 2 e 1. Confira se cada registro usa o UserId correto."
+ ],
+ "124": [
+  "O mesmo jogador voltou",
+  "Reinicie apenas o avatar durante uma sessão",
+  "A referência ao Player permanece. A referência ao Character muda e os ouvintes do personagem anterior precisam ser revistos."
+ ],
+ "125": [
+  "Uma bola fora do tempo",
+  "Atravesse a linha após encerrar a rodada",
+  "A bola pode continuar se movendo. O placar não aumenta porque a janela de pontuação terminou."
+ ],
+ "126": [
+  "O terceiro ponto de vista",
+  "Observe dois avatares nos clientes e no servidor",
+  "Cada cliente tem seu próprio LocalPlayer. No servidor, consulte a lista de jogadores para contar os dois."
+ ],
+ "127": [
+  "Duas confirmações iguais",
+  "Ana envia a mesma confirmação duas vezes antes da chegada de Bia",
+  "A contagem continua em uma pessoa. Identifique quem confirmou pela sessão do jogador no servidor."
+ ],
+ "128": [
+  "Chegou a resposta errada",
+  "O pedido 7 demora e o jogador já está aguardando o pedido 8",
+  "Uma resposta do pedido 7 não deve liberar o botão do 8. Compare o identificador antes de encerrar a espera."
+ ],
+ "129": [
+  "A faísca perdida",
+  "Desative o aviso visual de uma confirmação sem desligar a atualização da contagem",
+  "A porta continua obedecendo aos dois votos. A informação indispensável chega pelo caminho confiável."
+ ],
+ "130": [
+  "Um número que veio como texto",
+  "O contrato exige o número inteiro 1. Receba em teste o texto \"1\"",
+  "A entrada deve ser recusada antes de qualquer conversão. Confira o tipo recebido e o intervalo permitido."
+ ],
+ "131": [
+  "A primeira mensagem era antiga",
+  "Bia recebe o estado completo da versão 5 e depois uma atualização da versão 4",
+  "A interface mantém a versão 5. Se faltar uma atualização indispensável, peça de novo o estado completo."
+ ],
+ "132": [
+  "A porta depois da espera",
+  "A confirmação foi registrada, mas o jogador deixou de receber o aviso final",
+  "Consulte o estado do servidor antes de repetir a ação. A porta deve abrir apenas quando houver duas pessoas distintas."
+ ],
+ "133": [
+  "O preço do baú",
+  "O botão identifica o baú de madeira e o catálogo associa cinco moedas a ele",
+  "O servidor calcula cinco consultando o catálogo. A interface só precisa conhecer o identificador e o resultado."
+ ],
+ "134": [
+  "Um passo além",
+  "Use distância máxima inclusiva de 8 studs e posições a 8 e 8,1",
+  "A primeira passa pelo critério de distância. A segunda falha. Confirme as demais condições separadamente."
+ ],
+ "135": [
+  "Quantidade fracionária",
+  "Compare 1, 1,5 e 101 para uma pilha de até cem unidades inteiras",
+  "Só 1 é válido. Verificar apenas o intervalo ainda aceitaria a fração."
+ ],
+ "136": [
+  "Dois jogadores no mesmo segundo",
+  "Ana usa o baú duas vezes e Bia faz a primeira tentativa",
+  "A espera de Ana não bloqueia Bia. Use um registro por jogador e operação para a frequência."
+ ],
+ "137": [
+  "Um recibo repetido",
+  "Reenvie o mesmo identificador de concessão depois de contabilizar o prêmio",
+  "O saldo permanece igual na segunda consulta. Guarde a conclusão junto com a mudança do saldo."
+ ],
+ "138": [
+  "Por que recusou?",
+  "Agrupe duas tentativas distantes e uma em recarga",
+  "O relatório mostra longe 2 e recarga 1. Os contadores bastam para localizar a regra dominante."
+ ],
+ "139": [
+  "A fila chegou invertida",
+  "Envie atualizações juntas com atrasos de 100, 400 e 200 ms",
+  "A ordem provável é 1, 3, 2. Uma mensagem tardia é diferente de uma que nunca chegou."
+ ],
+ "140": [
+  "Bandeira adiantada",
+  "Preveja posição 12 e receba confirmação 10",
+  "A diferença é de dois studs. Corrija o estado de referência e suavize só a representação visual."
+ ],
+ "141": [
+  "Placar voltando no tempo",
+  "Receba versões completas 4, 6, 5 e 6",
+  "A última versão aplicada continua sendo 6. Para alterações parciais que dependem de 5, recupere primeiro a lacuna."
+ ],
+ "142": [
+  "Entrou depois da captura",
+  "Um jogador chega quando a equipe azul já está com a bandeira",
+  "A fotografia inicial mostra azul sem depender de receber de novo o evento de captura."
+ ],
+ "143": [
+  "Duas mãos na bandeira",
+  "Faça dois pedidos enquanto o dono está vazio",
+  "A primeira decisão aceita pelo servidor define o dono. Os clientes devem convergir após receber a mesma versão."
+ ],
+ "144": [
+  "Silêncio na arena",
+  "Compare dez segundos sem mudanças com dez mudanças de posse",
+  "Atualizações de posse acompanham as mudanças. A entrada de um novo jogador ainda precisa de um retrato inicial."
+ ],
+ "145": [
+  "Um avatar em três partes",
+  "Localize o Player, o Model do personagem e o Humanoid durante Play",
+  "O Player representa a sessão. O Model reúne as peças e o Humanoid controla estados como a vida. Confira onde cada um está no Explorer."
+ ],
+ "146": [
+  "Uma morte por vez",
+  "Reinicie duas vezes após o primeiro nascimento",
+  "Você deve observar três personagens criados. Se cada morte produz mensagens crescentes, examine conexões antigas."
+ ],
+ "147": [
+  "Um chapéu para duas alturas",
+  "Use o mesmo acessório em dois avatares de escalas diferentes",
+  "O encaixe deve acompanhar a cabeça. Uma distância fixa ao chão depende da altura do avatar."
+ ],
+ "148": [
+  "A próxima largada",
+  "Troque a plataforma escolhida enquanto o jogador ainda está vivo",
+  "A nova escolha vale para o reaparecimento. Se quiser deslocar o avatar atual, trate isso como outra ação."
+ ],
+ "149": [
+  "Uma espada, um clique",
+  "Equipe, guarde e equipe a mesma Tool três vezes",
+  "Um clique ainda produz uma ativação. Se aparecerem três, a conexão ficou dentro do evento de equipar."
+ ],
+ "150": [
+  "O golpe que errou",
+  "Ative a espada longe do adversário",
+  "O atacante pode ver o movimento, mas a vida do alvo permanece igual. Confira quem decidiu a distância."
+ ],
+ "151": [
+  "Duas entradas para o mesmo dash",
+  "Use uma tecla e depois o botão da tela",
+  "As duas entradas passam pela mesma regra de recarga. Alternar controles não libera um segundo uso."
+ ],
+ "152": [
+  "Dois ouvintes para o mesmo gesto",
+  "Registre separadamente a leitura bruta e a ação reconhecida",
+  "Você pode observar duas mensagens para um gesto. Somente uma delas deve executar o movimento."
+ ],
+ "153": [
+  "O ícone mudou no meio da corrida",
+  "Comece a recarga com teclado e assuma o controle pelo gamepad",
+  "Mude a dica de entrada sem recriar o cronômetro. O instante de liberação continua igual."
+ ],
+ "154": [
+  "Escrevendo em vez de correr",
+  "Digite a letra do atalho dentro de uma caixa de texto",
+  "A letra aparece no campo. Se o avatar também correr, confira o foco antes de processar o gesto."
+ ],
+ "155": [
+  "Mira no centro",
+  "Use metade da largura e metade da altura da área da câmera",
+  "O raio central acompanha a frente da câmera. Multiplique sua direção pela distância que deseja consultar."
+ ],
+ "156": [
+  "Uma parede atrás do avatar",
+  "Ande de costas até a câmera ficar entre a parede e o personagem",
+  "A câmera se aproxima do avatar antes de atravessar a parede. Suavize o retorno quando o espaço ficar livre."
+ ],
+ "157": [
+  "A mochila inteira de uma vez",
+  "Agrupe título, lista e botão de fechar sob um Frame",
+  "Ocultar esse Frame esconde os três elementos. Um botão que permanece visível provavelmente é irmão do contêiner."
+ ],
+ "158": [
+  "Na metade de qual tela?",
+  "Use largura relativa de 50% em contêineres de 400 e 800 pixels",
+  "O painel mede 200 e 400 pixels antes dos ajustes fixos. A escala usa o tamanho do contêiner pai."
+ ],
+ "159": [
+  "O décimo item",
+  "Mostre dez linhas em uma área com espaço para quatro",
+  "Ao rolar até o fim, o último botão deve ficar inteiro e acionável. Confira a altura do conteúdo e a margem inferior."
+ ],
+ "160": [
+  "Uma poção recusada",
+  "O saldo visível é 3 e o servidor recusa o uso",
+  "Ao terminar a espera, o saldo continua 3. Evite aplicar a redução no clique e outra vez na resposta."
+ ],
+ "161": [
+  "Seleção sem cor",
+  "Mostre Equipado em texto e percorra a mochila com o controle",
+  "A seleção atual e o item equipado podem ser diferentes. Dê ao foco um contorno próprio."
+ ],
+ "162": [
+  "Quando a frase cresce",
+  "Compare 1 item com 22 itens e com a tradução mais longa",
+  "A quantidade e o botão precisam continuar visíveis. Reserve espaço para o texto traduzido antes de cortar a frase."
+ ],
+ "163": [
+  "A mesma dança duas vezes",
+  "Reproduza, pare e reinicie a faixa no mesmo personagem",
+  "O segundo início reutiliza a faixa. Depois de reaparecer, encontre o Animator do novo personagem."
+ ],
+ "164": [
+  "O instante do impacto",
+  "Coloque um marcador onde a lâmina cruza o alvo",
+  "Se a velocidade dobrar, o marcador chega mais cedo. Um atraso fixo em segundos ficaria fora de sincronia."
+ ],
+ "165": [
+  "O golpe silencioso",
+  "Desative partículas e áudio antes de repetir um acerto válido",
+  "O dano confirmado permanece igual. Os efeitos representam a decisão e podem ser desligados independentemente."
+ ],
+ "166": [
+  "Perto e longe da fonte",
+  "Compare o som ao lado do sino e na extremidade da praça",
+  "A distância altera o som espacial. Se o volume ficar idêntico, confira o objeto que contém a fonte."
+ ],
+ "167": [
+  "Um feixe ou um rastro?",
+  "Mantenha os dois pontos parados antes de mover a espada",
+  "O Beam já conecta os pontos. A Trail precisa do deslocamento para desenhar o caminho recente."
+ ],
+ "168": [
+  "A arena depois do espetáculo",
+  "Use a habilidade dez vezes e espere o último efeito terminar",
+  "A quantidade de efeitos ativos volta à inicial. No modo reduzido, preserve um sinal legível da ação."
+ ],
+ "169": [
+  "O que motiva outra tentativa?",
+  "Abra o primeiro baú, receba uma chave e procure o segundo",
+  "A consequência da primeira ação muda a próxima escolha. Se a chave não abrir nada, falta fechar o ciclo."
+ ],
+ "170": [
+  "Vitória no último segundo",
+  "Complete o objetivo no mesmo instante em que se esgota a última tentativa",
+  "Defina qual condição vence. Uma única decisão deve impedir a exibição simultânea de vitória e derrota."
+ ],
+ "171": [
+  "O mesmo saque duas vezes",
+  "Inicie dois geradores com a mesma semente e consuma três sorteios em cada um",
+  "As sequências coincidem se as chamadas forem iguais. Um sorteio extra para efeitos desloca os resultados seguintes."
+ ],
+ "172": [
+  "Pesos em vez de porcentagens",
+  "Use pesos 6, 3 e 1 para comum, raro e épico",
+  "Em dez partes, uma é épica. Se remover o comum, a chance épica passa a uma em quatro entre as opções restantes."
+ ],
+ "173": [
+  "Um prêmio que nunca aparece",
+  "Dê 10 moedas em 25% das tentativas e zero nas outras",
+  "O valor esperado é 2,5 e a variância é 18,75. A média pode ser um valor que nenhum baú entrega sozinho."
+ ],
+ "174": [
+  "Dez mil aberturas",
+  "Com chance de 25%, observe quantos prêmios saem em dez mil tentativas",
+  "A referência é 2.500 prêmios. Repita com outras sementes antes de interpretar uma diferença pequena como defeito."
+ ],
+ "175": [
+  "Uma regra, dois alcances",
+  "Teste um alvo a 6 studs com armas de alcance 4 e 8",
+  "Só a segunda alcança. Alterar a ficha de uma arma deve preservar a função compartilhada."
+ ],
+ "176": [
+  "Energia suficiente, habilidade indisponível",
+  "Tente atacar com energia cheia durante uma recarga ativa",
+  "O ataque falha sem gastar energia. Valide todos os requisitos antes de descontar recursos."
+ ],
+ "177": [
+  "A parede venceu",
+  "Compare o mesmo alvo a 5 studs com e sem cobertura",
+  "A distância é igual. A primeira peça atingida na linha de visão muda a decisão."
+ ],
+ "178": [
+  "Defesa emprestada",
+  "Aplique ataque 12 contra defesa 5 com bônus temporário de 2",
+  "O dano vale 5 durante o bônus e 7 depois. Evite descontar o bônus duas vezes ao expirar."
+ ],
+ "179": [
+  "Um golpe da vida anterior",
+  "Reinicie o personagem durante a preparação do ataque",
+  "A ação antiga perde a validade. Conferir apenas o Player é insuficiente porque a sessão continua a mesma."
+ ],
+ "180": [
+  "Um único impacto",
+  "Exiba o início do ataque localmente e aguarde a confirmação de dano",
+  "O som de preparação pode tocar de imediato. O número de dano só aparece uma vez, depois da confirmação."
+ ],
+ "181": [
+  "O último lugar visto",
+  "O alvo vira à esquerda atrás da parede e segue escondido",
+  "O guardião procura a última posição observada. Se seguir a curva exata sem enxergar, está lendo informação demais."
+ ],
+ "182": [
+  "Uma decisão urgente",
+  "O guardião está patrulhando quando a vida fica baixa e o alvo aparece",
+  "Defina se recuar tem prioridade sobre perseguir. Compare quantas transições ou condições precisa alterar para trocar a prioridade."
+ ],
+ "183": [
+  "Uma porta se fechou",
+  "Bloqueie um ponto atrás do guardião e depois outro à frente",
+  "Compare o índice bloqueado com o próximo ponto da rota. Um obstáculo já ultrapassado pode dispensar novo cálculo."
+ ],
+ "184": [
+  "A menor prioridade numérica",
+  "Insira custos 7, 2, 5 e 1 em um heap mínimo",
+  "As retiradas devem produzir 1, 2, 5 e 7. Em cada troca, o pai deve voltar a ter custo menor ou igual ao dos filhos."
+ ],
+ "185": [
+  "Menos passos ou menor custo?",
+  "Compare duas arestas de custo 5 com três arestas de custo 2",
+  "O caminho de três passos custa 6. Compare com Dijkstra usando A* com heurística zero antes de testar uma estimativa melhor."
+ ],
+ "186": [
+  "Doze guardiões",
+  "Atualize três por quadro em grupos alternados",
+  "Cada guardião volta a decidir a cada quatro quadros. Meça se a reação ainda é rápida perto do jogador."
+ ],
+ "187": [
+  "Duas espadas do mesmo modelo",
+  "Dê durabilidade 10 às duas e use uma delas",
+  "As fichas continuam com o mesmo ID de modelo. Só um ID de exemplar deve aparecer com durabilidade 9."
+ ],
+ "188": [
+  "Uma vaga para três itens",
+  "Com quatro de cinco espaços ocupados, tente receber três unidades separadas",
+  "Na política parcial entra uma e sobram duas. Na política integral ficam as quatro originais. A mensagem deve refletir sua escolha."
+ ],
+ "189": [
+  "Um ingrediente ausente",
+  "A receita pede duas madeiras e um ferro. Ofereça três madeiras e nenhum ferro",
+  "A criação falha e as três madeiras permanecem. Separe a conferência do consumo."
+ ],
+ "190": [
+  "A missão escondida",
+  "A missão C exige A e B. Complete B antes de A",
+  "C permanece bloqueada até A terminar. Se A também exigir C, há um ciclo que impede o início."
+ ],
+ "191": [
+  "Uma economia em cinco rodadas",
+  "Comece sem saldo e ganhe 10 antes de gastar 8 por rodada",
+  "Após cinco rodadas restam 10. Compare o saldo por rodada para encontrar a primeira despesa impossível."
+ ],
+ "192": [
+  "Uma entrega da rodada passada",
+  "Envie a última caixa da rodada 4 quando a rodada 5 já começou",
+  "Nem o contador atual nem a contribuição pessoal devem mudar. Compare o identificador antes de somar."
+ ],
+ "193": [
+  "O nome mudou",
+  "Um jogador muda o nome visível entre duas sessões",
+  "A chave derivada do UserId continua a mesma. Atualize o rótulo sem criar um segundo inventário."
+ ],
+ "194": [
+  "O objeto saiu do mapa",
+  "Salve o ID de uma espada e remova o modelo da cena de teste",
+  "A referência de jogo pode desaparecer. O ID ainda serve para localizar a definição ou informar que ela está indisponível."
+ ],
+ "195": [
+  "Índice desatualizado",
+  "Mova Ana do time Azul para o Verde",
+  "A consulta por jogador e as duas listas de equipe precisam concordar. Remova a entrada antiga antes de contar participantes."
+ ],
+ "196": [
+  "Uma leitura substituível",
+  "Use primeiro um leitor em memória e depois um leitor que devolve erro",
+  "A regra recebe os mesmos tipos de resposta. Somente o adaptador conhece os detalhes do armazenamento."
+ ],
+ "197": [
+  "Dois ganhos sobre o mesmo saldo",
+  "Dois pedidos partem de 10 e acrescentam 2 e 3",
+  "O total correto é 15. Substituir com base em cópias antigas pode deixar 12 ou 13. Recalcule a partir do valor atual em cada tentativa."
+ ],
+ "198": [
+  "Um perfil que parece vazio",
+  "Compare uma consulta bem-sucedida sem registro com uma falha temporária",
+  "Só a primeira permite iniciar o perfil padrão. Em caso de falha, preserve o registro e adie a entrada."
+ ],
+ "199": [
+  "Um serviço ocupado",
+  "Simule três falhas temporárias e um sucesso no limite de quatro tentativas",
+  "Experimente esperas de 1, 2 e 4 segundos. Interrompa no sucesso e registre o limite para evitar repetição infinita."
+ ],
+ "200": [
+  "Duas razões para salvar",
+  "Faça o salvamento periódico coincidir com o encerramento da sessão",
+  "Agrupe pedidos concorrentes do mesmo perfil. Verifique se uma mudança posterior ao início da gravação ainda está pendente."
+ ],
+ "201": [
+  "Quem pode escrever agora?",
+  "Uma sessão com prazo 30 perde a renovação e outra assume no segundo 31",
+  "Uma gravação atrasada da primeira deve ser recusada pelo identificador de posse atual. Confira a posse na própria atualização."
+ ],
+ "202": [
+  "Uma migração repetida",
+  "Adicione o campo de versão a um perfil antigo e rode a conversão de novo",
+  "A segunda passagem preserva os valores já convertidos. Compare os campos, não a identidade das tabelas."
+ ],
+ "203": [
+  "Uma entrega sem confirmação",
+  "Registre débito 10 e interrompa a operação antes da entrega",
+  "Ao retomar, localize o ID pendente e complete somente a parte ausente. Uma nova retomada deixa saldo e itens intactos."
+ ],
+ "204": [
+  "O que mudou desde a cópia?",
+  "Compare saldo 50 na cópia com 65 depois de uma venda de 15",
+  "Restaurar apenas o saldo antigo perderia a venda. Reconstrua o resultado em uma cópia e confira o histórico antes de qualquer uso real."
+ ],
+ "205": [
+  "Um servidor acabou",
+  "Descarte as tabelas locais de uma sessão fictícia",
+  "A vaga pode expirar, a consulta pode ser refeita e as moedas precisam sobreviver. Separe os três prazos."
+ ],
+ "206": [
+  "A última vaga",
+  "Uma inscrição começa no instante 0 e vale até antes do segundo 20",
+  "No segundo 19 a vaga está ocupada. No 20 já pode ser liberada. Teste a renovação antes desse limite."
+ ],
+ "207": [
+  "O anúncio perdido",
+  "Uma sala fica desligada enquanto o evento muda para a versão 3",
+  "Ela descobre a versão 3 pela leitura do estado ao voltar. A notificação apenas avisa que vale atualizar."
+ ],
+ "208": [
+  "A última página",
+  "Divida doze resultados em páginas de cinco",
+  "Leia 5, 5 e 2 registros. Confira a posição global do primeiro nome da terceira página, que deve ser 11."
+ ],
+ "209": [
+  "Um passageiro inesperado",
+  "Uma sessão simulada reserva lugares para Ana e Bia. Caio chega com o mesmo código",
+  "A lista no destino só admite os dois participantes autorizados. O código da sessão sozinho não comprova participação."
+ ],
+ "210": [
+  "Uma viagem pela metade",
+  "Duas pessoas partem, mas apenas uma confirma a chegada",
+  "Preserve a chegada confirmada. A segunda tentativa atende só a pendência e expira se a vaga deixar de existir."
+ ],
+ "211": [
+  "Sucesso sem produto",
+  "Simule resposta 200 com um objeto vazio",
+  "O transporte funcionou. A ausência de campos obrigatórios impede usar o objeto como produto. Valide a estrutura depois de decodificar."
+ ],
+ "212": [
+  "Duas consultas seguidas",
+  "Consulte o mesmo produto nos segundos 0 e 2 com cache de cinco segundos",
+  "Uma chamada externa basta. Depois de expirar, valide o novo conteúdo antes de substituir a cópia anterior."
+ ],
+ "213": [
+  "Quem atualizou o catálogo?",
+  "Simule uma ferramenta externa alterando o preço e dois servidores lendo a versão nova",
+  "Marque onde a alteração foi autorizada e onde o jogo apenas lê. A interface do cliente não precisa editar o catálogo."
+ ],
+ "214": [
+  "A vitrine pública",
+  "Inspecione a resposta fictícia enviada à loja do jogador",
+  "Nome e preço podem estar presentes. Credenciais e configurações internas devem ficar fora dos objetos replicados."
+ ],
+ "215": [
+  "Uma resposta incompleta",
+  "A última versão válida tinha preço 25. A nova omitiu o campo",
+  "Marque a nova leitura como inválida. Evite exibir zero como preço e suspenda a compra se não houver confirmação válida."
+ ],
+ "216": [
+  "Uma cópia esquecida",
+  "Expire um perfil fictício que também aparece em um índice de consulta",
+  "Verifique o registro principal, o índice e o cache. Documente separadamente o tratamento das cópias de segurança."
+ ],
+ "217": [
+  "O terreno disputado",
+  "Dois jogadores escolhem o mesmo lote na mesma rodada",
+  "Antes de programar, combine quem ganha a vaga e o que ocorre com o saldo do outro. Registre um exemplo aceito pela equipe."
+ ],
+ "218": [
+  "Uma moeda de diferença",
+  "Construa uma torre de custo 50 com saldos 49, 50 e 51",
+  "Em terreno livre, os saldos finais esperados são 49, 0 e 1. Só a primeira construção é recusada."
+ ],
+ "219": [
+  "A partida mais lenta",
+  "Em cinco ensaios fictícios, observe 40, 42, 47, 49 e 180 ms",
+  "Uma média sozinha esconde a espera mais longa. Compare cada medida com a meta e registre a carga usada."
+ ],
+ "220": [
+  "Do clique até a torre",
+  "Marque pedido, validação, reserva do lote, débito e confirmação",
+  "Se a interface fechar depois do pedido, o servidor ainda precisa informar a decisão quando o jogador voltar."
+ ],
+ "221": [
+  "Um custo em três lugares",
+  "Aumente de 50 para 60 o custo de uma torre",
+  "Identifique se houve alteração na regra, na vitrine e na confirmação. Um catálogo comum reduz divergências entre cópias."
+ ],
+ "222": [
+  "Uma decisão reversível",
+  "Uma fila única deixa uma equipe esperando enquanto a outra ocupa todas as vagas",
+  "Registre a evidência, compare filas separadas e defina qual medida justificaria rever a decisão."
+ ],
+ "223": [
+  "Um som derrubou o combate",
+  "Desligue o módulo de áudio em uma cópia de teste",
+  "O cálculo de dano continua disponível se a regra estiver isolada. Trace a dependência caso ela desapareça junto com o som."
+ ],
+ "224": [
+  "Um relógio de mentira",
+  "Entregue à recarga uma função que sempre retorna 10 e depois outra que retorna 12",
+  "A mesma regra consegue representar dois momentos sem esperar. Quem chama escolhe a fonte do tempo."
+ ],
+ "225": [
+  "Três mudanças diferentes",
+  "Troque o bônus, adicione um aviso e aceite um formato antigo de ataque",
+  "A estratégia calcula o bônus, o observador recebe o aviso e o adaptador converte o pedido antigo. Identifique o ponto de entrada de cada um."
+ ],
+ "226": [
+  "Em qual linha o dano dobrou?",
+  "Registre 5 na entrada, 10 após o bônus e 20 na aplicação",
+  "Se o bônus deveria ocorrer só uma vez, procure a segunda multiplicação entre o último par de registros."
+ ],
+ "227": [
+  "O resultado que precisa sobreviver",
+  "Anote a vida após um golpe de 7 contra defesa 2 com vida inicial 10",
+  "A referência é 5 para essa regra. Conserve o caso enquanto reorganiza o código, mesmo que os nomes das funções mudem."
+ ],
+ "228": [
+  "A última chamada antiga",
+  "Mantenha o caminho antigo encaminhando pedidos para a nova função",
+  "Conte usos do caminho antigo. Procure também referências em módulos que seu cenário de teste não carregou."
+ ],
+ "229": [
+  "O item que ultrapassa o limite",
+  "Adicione uma unidade a estoques com 9 e 10 itens, usando capacidade 10",
+  "O primeiro chega a 10. O segundo fica em 10 e informa recusa. O saldo isolado não distingue os dois resultados."
+ ],
+ "230": [
+  "Um cálculo sem cenário",
+  "Execute a função de dano sem iniciar a arena nem criar um avatar",
+  "Compare o retorno com o valor esperado usando assert. A verificação deve identificar o caso que falhou."
+ ],
+ "231": [
+  "Sorteio controlado",
+  "Substitua o sorteio por uma sequência conhecida de prêmio comum e raro",
+  "Repetir a sequência deve repetir os dois resultados. Reinicie também a posição do gerador entre os ensaios."
+ ],
+ "232": [
+  "Um pedido do começo ao fim",
+  "Siga o mesmo ID no registro de compra, saldo, mochila e interface",
+  "Uma entrega só está completa quando a leitura final concorda com a decisão registrada. Localize o primeiro ponto de divergência."
+ ],
+ "233": [
+  "Uma sequência improvável",
+  "Execute pegar, equipar, soltar e tentar equipar de novo o mesmo item",
+  "Ao fim de cada ação, todo equipamento ativo deve pertencer à mochila. Guarde a semente e a menor sequência que violar essa condição."
+ ],
+ "234": [
+  "Um erro que sumiu com a animação",
+  "Retire o efeito visual, mas conserve o mesmo atraso em uma função de teste",
+  "Se a falha voltar, a ordem dos eventos merece investigação. Compare os instantes antes de culpar o desenho."
+ ],
+ "235": [
+  "A sala de outra pessoa",
+  "Dois colaboradores precisam alterar a mesma porta",
+  "Defina um responsável pela peça e outro pela lógica. Marque a versão anterior e confirme onde recuperar cada parte."
+ ],
+ "236": [
+  "Uma revisão fácil de ler",
+  "Separe a alteração do custo de uma torre da reorganização dos nomes",
+  "O primeiro diff mostra a regra. O segundo deve preservar os resultados anteriores. Explique cada mudança em um commit próprio."
+ ],
+ "237": [
+  "Dois preços no mesmo campo",
+  "Uma branch altera 50 para 55 e outra altera 50 para 60",
+  "O conflito exige consultar o requisito. Após resolver, verifique o saldo com uma unidade abaixo do valor escolhido."
+ ],
+ "238": [
+  "Uma origem para o mesmo módulo",
+  "O arquivo local e o Script no Studio exibem nomes diferentes",
+  "Antes de sincronizar, identifique o mapeamento e qual versão guarda a mudança desejada. Faça a experiência em uma cópia isolada."
+ ],
+ "239": [
+  "Uma dependência invisível",
+  "Uma biblioteca pequena traz outros dois pacotes",
+  "A revisão cobre as três versões resolvidas e as respectivas licenças. Verifique se outra máquina consegue reproduzir a instalação."
+ ],
+ "240": [
+  "A verificação que falha de propósito",
+  "Em uma branch de treino, introduza um tipo incompatível em uma função coberta",
+  "A etapa de análise deve acusar o erro. Corrija-o e confirme que a mesma revisão passa pela verificação de comportamento."
+ ],
+ "247": [
+  "Uma porta reaparece no bairro",
+  "Saia do setor e volte após o cliente descarregar a porta",
+  "Há uma conexão para a peça atual. A ausência temporária no cliente não prova que a porta foi destruída no servidor."
+ ],
+ "248": [
+  "Um destino distante",
+  "Abra a indicação de uma loja antes de a fachada aparecer",
+  "Mantenha a indicação provisória enquanto o destino está ausente. Se o jogador fechar o mapa, descarte atualizações atrasadas."
+ ],
+ "249": [
+  "Um limite entre bairros",
+  "Atravesse várias vezes a fronteira entre duas faixas de detalhe",
+  "Se o cenário alternar sem parar, experimente uma distância para entrar e outra um pouco maior para sair."
+ ],
+ "250": [
+  "O vizinho do outro lado",
+  "Coloque duas unidades muito próximas em células adjacentes",
+  "Consultar só a célula de origem perde o vizinho. Inclua as células que a área de busca atravessa e filtre pela distância real."
+ ],
+ "251": [
+  "Duas tarefas no mesmo quadro",
+  "Compare a duração individual de cada tarefa com o intervalo total observado",
+  "Uma espera sobreposta pode encurtar o total sem paralelizar cálculo. Procure execução simultânea na captura antes de atribuir a causa."
+ ],
+ "252": [
+  "Duas metades do bairro",
+  "Calcule as distâncias de cem pontos em lotes de cinquenta",
+  "Reúna os resultados pelo identificador original. A ordem de término dos lotes pode mudar sem alterar as cem distâncias."
+ ],
+ "253": [
+  "Um teste fora de lugar",
+  "Tente iniciar o protótipo com o ambiente indefinido",
+  "O caminho seguro interrompe a gravação antes de escolher qualquer armazenamento real. Mostre o destino usado no ensaio seguinte."
+ ],
+ "254": [
+  "O som que só o autor ouve",
+  "Compare a cena com um som próprio e depois com uma peça visual auxiliar",
+  "Se o áudio não estiver disponível, a ação ainda deve ser compreensível. Confira permissões antes de incluir o recurso na entrega."
+ ],
+ "255": [
+  "Um caminho sem áudio",
+  "Conclua a primeira ação em tela pequena com o som desligado",
+  "Procure uma pista visível para cada informação indispensável. Confira também se os controles continuam alcançáveis."
+ ],
+ "256": [
+  "Uma mensagem que não deve aparecer",
+  "Simule a interface recebendo um resultado de comunicação indisponível",
+  "Preserve a restrição e mostre um estado neutro. Não tente recuperar o conteúdo original por outro canal."
+ ],
+ "257": [
+  "Uma promessa no primeiro minuto",
+  "A capa apresenta uma corrida, mas a primeira ação obrigatória é organizar a mochila",
+  "Registre quando o jogador finalmente pode correr. Revise a abertura ou a capa para que a primeira sessão corresponda ao anúncio."
+ ],
+ "258": [
+  "Uma versão com dados novos",
+  "Ensaie a volta ao código anterior usando uma cópia do perfil atualizado",
+  "Se ele não conseguir ler o perfil, voltar apenas o código deixa o problema ativo. Planeje compatibilidade antes da liberação."
+ ],
+ "259": [
+  "Em qual etapa as pessoas param?",
+  "Em dez sessões fictícias, oito iniciam a missão e cinco concluem",
+  "Duas saem antes da missão e três durante ela. Use nomes estáveis de eventos para localizar cada perda."
+ ],
+ "260": [
+  "Duas turmas de estreia",
+  "De vinte jogadores novos na segunda, cinco voltam no dia seguinte",
+  "A retenção desse grupo no dia seguinte é 25%. Separe quem entrou pela primeira vez na terça antes de calcular."
+ ],
+ "261": [
+  "Uma derrota muda a história",
+  "Compare 1 vitória em 2 partidas com 50 em 100. Acrescente uma derrota em cada grupo",
+  "As taxas passam a cerca de 33% e 49,5%. A amostra menor é mais sensível a uma única partida."
+ ],
+ "262": [
+  "O tutorial mais curto",
+  "A versão B termina antes, mas mais pessoas abandonam na primeira missão",
+  "Compare os dois indicadores para a mesma janela de tempo. O tutorial pode ter economizado tempo removendo uma explicação essencial."
+ ],
+ "263": [
+  "Um evento sem duração",
+  "Simule uma configuração com o evento ligado e duração ausente",
+  "O padrão escolhido deve evitar uma rodada sem fim. Registre o valor adotado e como retornar à última configuração válida."
+ ],
+ "264": [
+  "Uma recompensa em dobro",
+  "Dois avisos chegam para a mesma recompensa após uma atualização",
+  "Separe contenção, recuperação e prevenção. Confira o saldo de teste depois da correção e registre como detectar uma nova duplicação."
+ ],
+ "265": [
+  "Uma partida no intervalo",
+  "Seu público tem três minutos e usa uma mão no celular",
+  "Escolha uma primeira decisão possível com o polegar. Registre o tempo até essa decisão antes de acrescentar novos sistemas."
+ ],
+ "266": [
+  "O menor ciclo divertido",
+  "O jogador coleta um cristal, abre um caminho e encontra outra escolha",
+  "Retire o segundo cristal do caminho inicial. Se a volta ainda fizer sentido, identifique o que realmente sustenta a repetição."
+ ],
+ "267": [
+  "A dúvida mais cara",
+  "O jogo depende de saltar entre plataformas móveis com toque",
+  "Experimente esse salto com duas peças simples antes de criar o mapa. Defina quando reduzir a velocidade ou aumentar o alvo."
+ ],
+ "268": [
+  "Uma meta que se pode repetir",
+  "Escolha uma travessia de 30 segundos com vinte objetos móveis",
+  "Registre dispositivo, resolução e percurso. Use a mesma cena na aula 279 para distinguir mudanças do jogo de mudanças de carga."
+ ],
+ "269": [
+  "O que cabe na primeira entrega?",
+  "A primeira versão precisa permitir entrar, jogar e reiniciar",
+  "Se o placar externo atrasar, mantenha um resultado local de teste. Anote qual requisito continua sem comprovação."
+ ],
+ "270": [
+  "A escolha da especialização",
+  "O protótipo funciona com cinco inimigos e fica lento com cinquenta",
+  "Registre a diferença antes da trilha. Ao retornar, repita a mesma cena para verificar se a solução escolhida ajudou."
+ ],
+ "271": [
+  "Um jogador sem mapa",
+  "Inicie em uma posição nova e siga apenas as pistas presentes na cena",
+  "Se for preciso conhecer um atalho invisível, melhore a indicação do primeiro destino e repita a travessia."
+ ],
+ "272": [
+  "O coração do jogo",
+  "Execute a ação principal uma vez pela interface e outra pela função de teste",
+  "Com estado inicial idêntico, as duas entradas válidas devem produzir o mesmo resultado de jogo."
+ ],
+ "273": [
+  "Uma desconexão na recompensa",
+  "Simule o fechamento da tela depois da confirmação e antes da animação",
+  "Ao voltar, o perfil recupera a recompensa uma vez. A animação perdida não autoriza uma segunda entrega."
+ ],
+ "274": [
+  "Uma pista que funciona em silêncio",
+  "Desligue o som e tente localizar o objetivo sem ler o roteiro",
+  "A forma, o texto ou o movimento deve identificar o alvo. Confira se a pista permanece clara com efeitos reduzidos."
+ ],
+ "275": [
+  "Um minuto de observação",
+  "Registre em que momento a pessoa parou e o que fez em seguida",
+  "Separar a observação da interpretação evita atribuir a pausa à dificuldade quando o botão talvez estivesse escondido."
+ ],
+ "276": [
+  "Um problema de cada vez",
+  "Há um botão pouco visível e um efeito atrasado. O botão impede jogar",
+  "Corrija primeiro a descoberta do botão e repita a mesma tarefa. Assim é possível atribuir a mudança ao ajuste realizado."
+ ],
+ "277": [
+  "Uma conta comum",
+  "Execute a partida com as permissões previstas para um jogador",
+  "Tudo que depende do papel de criador precisa de revisão. Registre a ação bloqueada e o recurso envolvido."
+ ],
+ "278": [
+  "Dois clientes, uma falha",
+  "Simule indisponibilidade após o primeiro pedido e uma repetição pelo segundo cliente",
+  "Compare o registro central com as duas telas após a recuperação. O mesmo benefício não pode ser concedido duas vezes."
+ ],
+ "279": [
+  "A meta sobreviveu?",
+  "A referência media 16 ms no p95 e a versão atual mede 22 ms no mesmo percurso",
+  "O aumento é de 6 ms, ou 37,5%. Confira se o limite definido na aula 268 ainda é atendido."
+ ],
+ "280": [
+  "Uma versão no caminho errado",
+  "Carregue uma cópia antiga, converta, salve e abra novamente",
+  "A segunda abertura conserva os itens e a versão atual. Compare também a cópia restaurada com a referência original."
+ ],
+ "281": [
+  "Um procedimento sem o autor",
+  "Siga as instruções de recuperação a partir de uma sessão limpa",
+  "Ao primeiro passo ambíguo, registre onde encontrar a informação ausente. Repita sem consultar anotações pessoais."
+ ],
+ "282": [
+  "A versão de referência",
+  "Separe uma cópia jogável e outra para receber o próximo pedido",
+  "Registre uma ação, o resultado e o tempo observado. Essa comparação precisa continuar disponível após alterar a regra."
+ ],
+ "283": [
+  "Um pedido com duas leituras",
+  "Descreva quem usa o recurso, quem perde acesso e quando o efeito termina",
+  "Escolha duas situações que diferenciem interpretações possíveis. Registre a decisão antes de alterar o projeto."
+ ],
+ "284": [
+  "O mapa da mudança",
+  "Siga a vantagem desde o armazenamento até o indicador na tela",
+  "Marque quem escreve o estado, quem o lê e o que acontece na troca de rodada. Cada ligação pede uma verificação."
+ ],
+ "285": [
+  "Um perfil anterior à mudança",
+  "Abra um perfil sem o novo campo e depois um com o campo preenchido",
+  "O padrão atende ao perfil antigo e preserva o valor válido do novo. Repita uma abertura sem aplicar o benefício novamente."
+ ],
+ "286": [
+  "O que continua igual?",
+  "Repita uma ação sem relação com o pedido nas duas versões",
+  "Qualquer diferença inesperada vira um caso de regressão. Guarde uma demonstração do comportamento preservado e outra da mudança."
+ ],
+ "287": [
+  "O custo da segunda opção",
+  "Compare um estado compartilhado com uma cópia por jogador",
+  "Conte quantas atualizações cada opção exige ao entrar alguém. Explique qual caso sua implementação resolve melhor."
+ ],
+ "288": [
+  "Uma demonstração em três cenas",
+  "Mostre a versão anterior, o pedido em ação e uma condição de falha tratada",
+  "Uma pessoa deve conseguir identificar sua contribuição e a evidência de que funcionou sem acesso ao projeto privado."
+ ],
+ "289": [
+  "O custo de preparar e executar",
+  "Compare uma chamada isolada com várias chamadas da mesma função já carregada",
+  "Separe a primeira execução das demais. O tempo de carregamento não permite concluir sozinho como o corpo foi executado."
+ ],
+ "290": [
+  "Uma árvore finita",
+  "Modele uma habilidade folha com lista de filhos vazia e um ramo com duas folhas",
+  "O tipo recursivo descreve os dois formatos. Uma função de tipos transforma a descrição estática, sem criar novos objetos no mapa."
+ ],
+ "291": [
+  "A chave desapareceu?",
+  "Use uma tabela como chave fraca e mantenha outra referência forte para ela",
+  "Enquanto a referência forte existir, a entrada ainda pode ser alcançada. Liberar a referência não obriga coleta imediata."
+ ],
+ "292": [
+  "Uma mochila em um byte",
+  "Reserve os bits de valores 1, 2 e 4 para três itens. Ative o primeiro e o terceiro",
+  "O byte vale 5. A máscara 2 encontra zero. Confira a leitura no deslocamento zero antes de avançar para o próximo byte."
+ ],
+ "293": [
+  "Um comando fora da gramática",
+  "Aceite somar 2 e depois tente somar duas palavras sem número",
+  "O segundo comando deve falhar antes de alterar o estado. A mensagem indica qual argumento está faltando."
+ ],
+ "294": [
+  "Um ganho que não compensa",
+  "Uma função cai de 2 ms para 1 ms em um quadro de 25 ms",
+  "O ganho máximo direto é 1 ms nesse quadro. Compare a sessão completa antes de adotar outra forma de execução."
+ ],
+ "295": [
+  "Uma árvore mudou o mapa",
+  "Sorteie uma decoração extra usando o mesmo gerador das salas",
+  "Se as salas seguintes mudarem, separe as sequências. Com geradores independentes, a decoração não altera o percurso."
+ ],
+ "296": [
+  "Uma faixa de floresta",
+  "Amostre ruído em coordenadas vizinhas e depois em coordenadas mais afastadas",
+  "Compare a escala das regiões resultantes mantendo o mesmo limite entre biomas. Registre exatamente qual parâmetro mudou."
+ ],
+ "297": [
+  "Uma emenda no terreno",
+  "O primeiro bloco cobre as células 0 a 15 e o próximo começa em 16",
+  "Amostre os dois lados em coordenadas globais. Reiniciar a coordenada local em zero pode repetir o relevo."
+ ],
+ "298": [
+  "Uma chave depois da porta",
+  "Gere uma chave em uma sala acessível apenas pela porta que ela abre",
+  "Faça a busca com a porta bloqueada. Se a chave for inalcançável, reposicione-a antes de aceitar a semente."
+ ],
+ "299": [
+  "Um mapa quase perfeito",
+  "Em 100 sementes, duas deixam a saída isolada",
+  "Guarde as duas sementes como casos permanentes. Uma boa média de densidade não garante mapas solucionáveis."
+ ],
+ "300": [
+  "Uma árvore já cortada",
+  "Gere a mesma região duas vezes e reaplique o registro da árvore removida",
+  "A árvore continua ausente. Vincule a alteração à versão do gerador para evitar atingir outro objeto após uma mudança."
+ ],
+ "301": [
+  "Por que o chefe fugiu?",
+  "Compare os valores de atacar e recuar com vida cheia e com pouca vida",
+  "Registre qual condição alterou a escolha. Defina o desempate para evitar oscilações a cada atualização."
+ ],
+ "302": [
+  "Uma mudança no meio do golpe",
+  "A vida atravessa o limite da segunda fase durante a preparação",
+  "A ação da primeira fase perde a validade. A nova fase deve escolher uma única ação ao entrar."
+ ],
+ "303": [
+  "O corredor estreito",
+  "Dois agentes querem a mesma célula de menor custo",
+  "O campo indica o rumo geral. Um critério local de prioridade permite que um espere e o outro avance."
+ ],
+ "304": [
+  "Uma entidade parada",
+  "Mantenha posição e aparência, mas retire a velocidade de uma unidade",
+  "Ela continua visível e sai do conjunto atualizado pelo movimento. O restante da multidão segue normalmente."
+ ],
+ "305": [
+  "Longe da câmera",
+  "Um agente avança 4 studs por segundo e atualiza a cada meio segundo",
+  "Cada atualização cobre 2 studs. Usar o intervalo de um quadro comum faria o agente distante andar devagar demais."
+ ],
+ "306": [
+  "Mais rápido, porém preso",
+  "O custo cai de 8 para 4 ms e apenas 70 de 100 agentes alcançam o alvo",
+  "Compare também a taxa de chegada com a solução original. Investigue o primeiro ponto onde as trajetórias se separam."
+ ],
+ "307": [
+  "Uma rampa sem salto",
+  "Projete o avanço na superfície e compare o resultado com a normal",
+  "O produto escalar entre a direção tangente e a normal fica próximo de zero. Trate a projeção nula antes de normalizar."
+ ],
+ "308": [
+  "Uma marca fica para trás",
+  "A posição visual avança durante o atraso e a confirmação chega depois",
+  "Meça a distância máxima entre marcas e o tempo de convergência. Preserve separadas a previsão e a decisão oficial."
+ ],
+ "309": [
+  "O histórico encurtou",
+  "Guarde entradas de 1 a 8. O servidor confirma até a 6",
+  "Depois de aplicar o estado confirmado, restam as entradas 7 e 8 para reproduzir. Uma confirmação repetida não as duplica."
+ ],
+ "310": [
+  "Um ajuste sem salto",
+  "A posição confirmada é 10 e as entradas seguintes acrescentam 2 e 1",
+  "O estado reconstruído vale 13. A posição desenhada pode se aproximar gradualmente sem alterar esse cálculo."
+ ],
+ "311": [
+  "Um pedido antigo demais",
+  "Use um histórico de 150 ms e receba uma consulta de 220 ms",
+  "A consulta fica fora da janela. Defina o tratamento no servidor e examine o impacto sobre quem já estava atrás da cobertura."
+ ],
+ "312": [
+  "O controlador alternativo",
+  "Repita uma travessia com os mesmos obstáculos e a mesma sequência de entradas",
+  "Registre o modo realmente disponível e a maior correção. Não atribua resultados a uma opção que ficou desligada."
+ ],
+ "313": [
+  "Dez peças com nomes errados",
+  "Conte quantas operações manuais são necessárias para localizar e corrigir a seleção",
+  "Automatize primeiro a leitura e apresente uma prévia. O criador deve conseguir revisar os alvos antes da alteração."
+ ],
+ "314": [
+  "Nada selecionado",
+  "Selecione duas peças e depois limpe a seleção",
+  "A lista passa de dois caminhos para um estado vazio. O plugin não deve manter uma referência antiga como alvo atual."
+ ],
+ "315": [
+  "Uma janela por ferramenta",
+  "Pressione o botão, feche a janela pelo canto e pressione de novo",
+  "A mesma janela reaparece. Mantenha o indicador do botão sincronizado com a visibilidade real."
+ ],
+ "316": [
+  "Uma única ação de edição",
+  "Renomeie A, B e C dentro de uma gravação",
+  "Um desfazer restaura os três nomes e um refazer reaplica o grupo. Se a gravação não iniciar, mantenha a cena intacta."
+ ],
+ "317": [
+  "Dois objetos chamados Porta",
+  "Insira uma Porta em cada uma de duas salas e invalide apenas a segunda",
+  "O aviso precisa levar à segunda instância. O nome sozinho não identifica o alvo."
+ ],
+ "318": [
+  "Atualização no meio da sessão",
+  "Reabra a ferramenta depois de encerrar uma inspeção incompleta",
+  "A seleção precisa ser lida de novo. Verifique se ouvintes antigos continuam produzindo avisos e se alterações pendentes foram tratadas."
+ ],
+ "319": [
+  "Uma cor, três usos",
+  "Troque o valor do token de destaque em dois botões e uma aba",
+  "Os três refletem a mudança. Um controle com a cor antiga ainda usa um valor literal ou outro token."
+ ],
+ "320": [
+  "Um botão indisponível",
+  "Mostre duas cópias da mesma ação, uma ativa e outra desativada",
+  "A variante indisponível também ignora a ativação pelo controle. Mudar apenas a aparência não altera o comportamento."
+ ],
+ "321": [
+  "A mesma mochila em duas abordagens",
+  "Remova o segundo item em uma lista de três",
+  "Compare a atualização manual com a lista derivada do estado. Use uma chave estável para preservar a identidade do terceiro item."
+ ],
+ "322": [
+  "Um ouvinte que ficou aberto",
+  "Abra e feche a janela cinco vezes antes de atualizar a mochila",
+  "Com a janela aberta novamente, uma alteração gera uma atualização. Faça a limpeza ao desmontar o componente."
+ ],
+ "323": [
+  "Um preço no meio da lista",
+  "Mantenha o foco no terceiro item e atualize só o preço do primeiro",
+  "O foco permanece no terceiro. Conte os componentes atualizados antes de tentar otimizar a lista inteira."
+ ],
+ "324": [
+  "A frase mais longa",
+  "Compare o botão em duas línguas na menor largura suportada",
+  "O texto pode ocupar outra linha, mas a ação seguinte precisa continuar acessível. Ajuste o contêiner junto com o texto."
+ ],
+ "325": [
+  "Três tipos de direito",
+  "Simule acesso permanente, uma carga consumível e acesso por período",
+  "Após gastar a carga e avançar além do período, só o direito permanente continua ativo nesse cenário."
+ ],
+ "326": [
+  "O botão de voltar",
+  "Abra a oferta fictícia e saia sem confirmar",
+  "O saldo, os itens e a rota de volta permanecem intactos. Confira se o preço e a duração são visíveis antes da escolha."
+ ],
+ "327": [
+  "Uma consulta indisponível",
+  "O simulador não consegue confirmar se a oferta está liberada",
+  "Mantenha a oferta restrita indisponível nessa situação e preserve a experiência básica. Revise as regras aplicáveis ao recurso escolhido."
+ ],
+ "328": [
+  "Um recibo, dois avisos",
+  "Simule duas entregas do mesmo ID para um produto de dez unidades",
+  "O saldo aumenta dez uma única vez. Confirme a entrega somente depois de registrar com segurança o efeito e a identidade da operação."
+ ],
+ "329": [
+  "Falha depois da entrega",
+  "O item já foi registrado, mas a confirmação não chegou",
+  "Ao recuperar, consulte o registro da operação. Uma repetição reconhece o benefício existente sem recriá-lo."
+ ],
+ "330": [
+  "A partida sem compra",
+  "Compare partidas fictícias com os mesmos objetivos e recursos iniciais",
+  "Meça o tempo e os obstáculos de cada rota. A diferença mostra exatamente onde revisar o equilíbrio da experiência básica."
+ ],
+ "331": [
+  "Uma porta que gira pelo centro",
+  "Posicione o pivô na dobradiça e compare uma rotação de 90 graus com a anterior",
+  "A borda presa deve permanecer no lugar. Confira a escala do modelo ao lado de um avatar de referência."
+ ],
+ "332": [
+  "Uma mão fora do lugar",
+  "Compare a pose neutra e uma pose com o cotovelo dobrado antes e depois da importação",
+  "Se só a segunda divergir, examine a hierarquia de ossos e os pesos da malha perto da articulação."
+ ],
+ "333": [
+  "Uma textura esticada",
+  "Aplique o padrão quadriculado em duas faces de mesmo tamanho",
+  "Quadrados virando retângulos sugerem distorção no UV. Ajuste o mapeamento antes de investigar iluminação."
+ ],
+ "334": [
+  "Um objeto escondido",
+  "Alinhe duas colunas e desloque a câmera para o lado",
+  "A coluna próxima muda mais de posição na imagem. Alterar apenas o campo de visão não cria o mesmo deslocamento relativo."
+ ],
+ "335": [
+  "Uma explosão distante",
+  "Compare o mesmo efeito perto e longe com metade das partículas",
+  "Confirme se o início e o alcance continuam reconhecíveis. Preserve os sinais importantes mesmo ao reduzir detalhes."
+ ],
+ "336": [
+  "Uma cena, duas despesas",
+  "Mantenha a câmera fixa e varie separadamente a quantidade de triângulos e de camadas transparentes",
+  "Registre o tempo por quadro em cada variação. Identifique o dispositivo medido e trate o desempenho nos demais como uma questão em aberto."
+ ],
+ "241": [
+  "Um quadro de 40 ms",
+  "Em uma cena que costuma gastar 16 ms por quadro, observe um quadro de 40 ms",
+  "Esse quadro demorou duas vezes e meia o tempo habitual. Localize o trecho que cresceu antes de alterar a cena."
+ ],
+ "242": [
+  "Dois picos em vinte quadros",
+  "Ordene dezoito tempos de 16 ms, um de 30 e um de 50",
+  "Usando o posto mais próximo por arredondamento para cima, o p95 ocupa a posição 19 e vale 30 ms. O máximo é 50 ms."
+ ],
+ "243": [
+  "A barra dentro da barra",
+  "Uma tarefa ocupa 8 ms e inclui uma chamada de 5 ms na mesma sequência",
+  "Os 5 ms já fazem parte dos 8. Somar pai e filho contaria o trecho duas vezes."
+ ],
+ "244": [
+  "O que continua ativo?",
+  "Abra e feche a mochila dez vezes. Faça uma única alteração no inventário",
+  "Dez respostas iguais à mesma alteração sugerem ouvintes acumulados. Uma oscilação isolada de memória não basta para provar vazamento."
+ ],
+ "245": [
+  "Menos trabalho por quadro",
+  "Compare consultar cem itens em todo quadro com consultar só os três que mudaram",
+  "Confira se o mesmo trio aparece atualizado. Uma captura mais curta não compensa uma interface desatualizada."
+ ],
+ "246": [
+  "Uma melhora que desloca o custo",
+  "A versão nova reduz uma tarefa de 7 para 4 ms, mas o quadro inteiro continua em 22 ms",
+  "Registre o ganho local e investigue o que ainda limita o quadro. Repita o percurso na mesma câmera e no mesmo dispositivo."
  ]
 }
-courseSteps[5][3][2]+=outcome('Agora crie uma terceira passagem usando só o que aprendeu. A peça deve ficar translúcida e bloquear o personagem. Mantenha as outras duas funcionando.')
-
-
+function laterSteps(n){
+ const id=n+1,k=mid(n),idx=n%6,task=modTasks[k],m=mods[k]
+ const [idea,practice]=task.units[idx],lab=workshops[id],caseText=labCases[k-4][idx],ref=linksToPractice[id]
+ const [heading,trial,observed]=fieldCases[id]
+ const intro=ref?'<p><a class="link" href="#/aula/'+ref+'">Retomar '+pad(ref)+' · '+nameOf(ref)+'</a></p>':''
+ const start=(id===265||id===270?trailPicker():'')+briefFor(id)+para(idea)+intro
+ const setup=workbench[k-4]
+ const build=(lab&&[74,82,110,116,145,157,168,198,200,313].includes(id)?para(lab[0]):'')+plan(id)
+ const finish=idx===5?finalTask(id):para(practice)+finalTask(id)
+ const note=lab?outcome(lab[1]):para(milestones[k])
+ return [
+ ['Objetivo',m.less[idx],start,'Onde montar no Studio?',para(setup)],
+ ['Construção',nameOf(n),build,shortRefs[id]?'Pista de sintaxe':'O que observar?',refHint(id,note)],
+ ['Na prática',heading,para(/[.?!]$/.test(trial)?trial:trial+'.')+outcome(observed),'Leve para o Studio',para(idx===5?practice:caseText)],
+ [idx===5?'Entrega':'Integração',idx===5?'Conclua o projeto do módulo':task.name,finish,'Como conferir?',idx===5?para(caseText):para(task.goal)]
+ ]
+}
 const microURL="https://create.roblox.com/docs/pt-br/performance-optimization/microprofiler"
 function lessonCard(tab,title,copy,question,tip){
  return [tab,title,copy.split('|').map(s=>s.startsWith('<figure')?s:'<p class="'+(s.startsWith('!')?'result5':'')+'">'+s.replace(/^!/,'')+'</p>').join(''),question,'<p>'+tip+'</p>']
@@ -1971,21 +3398,26 @@ function guided(n){
   if(id===24)a[2][2]=para('Pise com os dois pés e volte à placa. A porta deve abrir uma vez nessa partida. Se ela voltar a abrir, confira se o estado foi criado dentro da função e reiniciado a cada contato.')
   if(id===20)a[3][2]=a[3][2].replace('Use a mesma função em uma segunda peça e mantenha a original intacta.','Compare a Porta com a Passagem da aula 6. Mostre as duas respostas sem alterar as peças.')
  }
- if(id===270&&elective<0)a[3][2]=trailPicker()+a[3][2]
- if(id>=283&&id<=288&&!journal.frozen){
-   const safe=L('Referência','Guarde a versão anterior','Faça uma cópia antes de abrir o pedido de mudança. Assim você terá duas versões para comparar.','Como preparar a cópia?','Volte à <a class="link" href="#/aula/282">aula 282</a> e registre uma sessão de referência.')
-   safe[2]+=briefFor(id)
-   return ['Referência','Pedido','Mudança','Entrega'].map(label=>[label,...safe.slice(1)])
+ if(id===270)a[3][2]+=trailPicker()
+ if(special[id]&&fieldCases[id]){
+  const [heading,trial,result]=fieldCases[id]
+  a[2][2]+='<details><summary>'+escapeLuau(heading)+'</summary>'+para(/[.?!]$/.test(trial)?trial:trial+'.')+outcome(result)+'</details>'
  }
- 
+ if(id>=283&&id<=288){
+  const edge=[
+    'Inclua um aliado que entra depois do início e repita a entrada após o fim da rodada.',
+    'Troque um aliado de equipe enquanto o benefício está ativo. Confira o acesso anterior e o da nova equipe.',
+    'Faça dois aliados solicitarem a última carga no mesmo instante. Confira o saldo e as respostas dos dois.'
+  ]
+  a[2][2]+=journal.frozen?para(edge[Number(journal.variant||1)-1]):briefFor(id)
+ }
  if(id===127)a[0][2]+='<p><a class="link" href="#/aula/121">Rever cliente e servidor</a></p>'
  if(practicalNotes[id])a[0][2]+=para(practicalNotes[id])
  a[0][2]+=docs(id)
  if(id===22)a[2][2]=a[2][2].replace('Substitua o conteúdo do Script em Placa. ','')
- if(id===24)a[3][2]=a[3][2].replace('Antes de declarar a função de contato','Antes de declarar a função de contato')
- if(id===128)a[2][2]+=para('Para encontrar o evento, peça ReplicatedStorage com GetService e procure Confirmar com WaitForChild. Os nomes devem coincidir com o Explorer.')
  
- if(id>=25&&id<=336&&id%6!==0&&coaching[id]&&!special[id])a[3][2]+='<details><summary>Como isso entra no projeto?</summary>'+para(milestones[mid(n)])+'</details>'
+ if(id===128)a[2][2]+=para('Para encontrar o evento, peça ReplicatedStorage com GetService e procure Confirmar com WaitForChild. Os nomes devem coincidir com o Explorer.')
+
  return a
 }
 
@@ -2466,6 +3898,7 @@ function campusAction(event) {
   case 'bulk5': bulk(); break
   case 'resetAll6': resetAll(); break
   case 'award7': document.getElementById("award").close(); break
+  case 'pickTrail': pickTrail(+control.value); break
   case 'choose8': choose(+control.value); break
   case 'location9': location.hash=control.value==='0'?'/aulas':'/f/'+control.value; break
   case 'adjust10': adjust5(-2); break
