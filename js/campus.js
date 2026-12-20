@@ -13,9 +13,11 @@ function current(){
  const next=core().find(n=>!done.has(n));return elective<0&&(next===undefined||next>=270)?-1:next??-2
 }
 function activeMod(){const n=current();return n===-2?elective:n<0?48:mid(n)}
+let openPhases=new Set()
 function defaultModules(){
  const here=current()
  openMods=new Set(here>=0?[mid(here)]:[])
+ openPhases=new Set(here===-2?[]:[here===-1?12:mods[mid(here)].f])
 }
 function locateLesson(){
  const row=document.querySelector('#results .unit.here a')||(current()===-1?document.querySelector('#results .stack select'):null)
@@ -37,7 +39,7 @@ function showCurrent(){
  locateLesson()
 }
 function refreshList(){
- if(query.trim()||filter!=='Todas')openMods=new Set(mods.map(m=>m.id))
+ if(query.trim()||filter!=='Todas'){openMods=new Set(mods.map(m=>m.id));openPhases=new Set(mods.map(m=>m.f))}
  else defaultModules()
  catalog()
 }
@@ -396,13 +398,21 @@ function lessonRow(n,here){
 const yes=done.has(n),task=taskName(n),cur=n===here&&!yes
 return '<div class="unit '+(yes?'checked':cur?'here':'')+'" data-id="'+n+'"><button class="check" title="'+(yes?'Desmarcar conclusão':'Marcar como concluída')+'" aria-label="'+(yes?'Desmarcar':'Concluir')+' aula '+(n+1)+'" aria-pressed="'+yes+'" data-click="lesson" data-lesson="'+n+'">'+ic('tick')+'</button><a '+(cur?'aria-current="step" ':'')+'title="'+escapeLuau(mods[mid(n)].less[n%6]).replaceAll('"','&quot;')+'" href="#/aula/'+(n+1)+'"><span class="serial">'+String(n+1).padStart(3,'0')+'</span><strong>'+nameOf(n)+(task?'<em>'+(task.toLowerCase()===nameOf(n).toLowerCase()?'Projeto do módulo':'Projeto · '+task)+'</em>':'')+'</strong>'+(yes?'<small>Concluída</small>':cur?'<small>Atual</small>':'')+ic('right')+'</a></div>'
 }
+function flipPhase(button,on){
+ const i=Number(button.dataset.phase)
+ button.setAttribute('aria-expanded',String(on))
+ $(button.getAttribute('aria-controls')).hidden=!on
+ if(on)openPhases.add(i)
+ else openPhases.delete(i)
+}
 function bulk(){
-const list=Array.from(document.querySelectorAll('#results details[data-m]')),expand=list.some(d=>!d.open)
+const list=Array.from(document.querySelectorAll('#results details[data-m]')),expand=list.some(d=>!d.open)||!!document.querySelector('.phaseButton[aria-expanded="false"]')
+for(const button of document.querySelectorAll('.phaseButton'))flipPhase(button,expand)
 for(const d of list){d.open=expand;expand?openMods.add(+d.dataset.m):openMods.delete(+d.dataset.m)}
 syncExpand()
 }
 function syncExpand(){
-const b=$('allmods');if(b)b.textContent=document.querySelector('#results details[data-m]:not([open])')?'Expandir módulos':'Recolher módulos'
+const b=$('allmods');if(b)b.textContent=document.querySelector('#results details[data-m]:not([open]),.phaseButton[aria-expanded="false"]')?'Expandir tudo':'Recolher tudo'
 }
 function catalog(){
 let term=norm(query.trim()),here=current(),s='',found=0,byId=term.match(/^(?:aula\s*)?0*(\d+)$/),selected=phase
@@ -422,7 +432,10 @@ found+=arr.length
 list+='<details data-m="'+k+'" '+(openMods.has(k)?'open':'')+'><summary><span class="idx">'+(k<48?'M'+pad(k+1):'E'+pad(k-47))+'</span><b>'+m.title+'</b><small>'+(x===6?'Concluído':x+'/6')+'</small>'+ic('down')+'</summary>'+arr.map(n=>lessonRow(n,here)).join('')+'</details>'
 }
 if(!list)continue
-s+='<section class="groupAll" id="group'+i+'">'+(phase<0?'<h3><span>'+(i===12?'Trilhas':'Fase '+pad(i+1))+'</span>'+p.title+'</h3>':'')+(i===12?selectElective():'')+list+(i<12&&!term&&filter!=='Concluídas'?'<a class="finalProject" href="#/aula/'+(24*(i+1))+'"><span>Projeto da fase</span>'+phaseTasks[i][0]+ic('arrow')+'</a>':'')+'</section>'
+const opened=phase>=0||openPhases.has(i)
+const active=here===-1?i===12:here>=0&&mods[mid(here)].f===i
+const heading='<h3><button type="button" class="phaseButton" data-click="phase" data-phase="'+i+'" aria-controls="phaseBody'+i+'" aria-expanded="'+opened+'"><b><span>'+(i===12?'Trilhas':'Fase '+pad(i+1))+(active?' · Atual':'')+'</span>'+p.title+'</b>'+ic('down')+'</button></h3>'
+s+='<section class="groupAll" id="group'+i+'">'+(phase<0?heading:'')+'<div id="phaseBody'+i+'" '+(opened?'':'hidden')+'>'+(i===12?selectElective():'')+list+(i<12&&!term&&filter!=='Concluídas'?'<a class="finalProject" href="#/aula/'+(24*(i+1))+'"><span>Projeto da fase</span>'+phaseTasks[i][0]+ic('arrow')+'</a>':'')+'</div></section>'
 }
 const jump=phase===-1&&!term&&filter==='Todas'&&here>=0?'<a class="link" href="#/aula/'+(here+1)+'">'+(here===0?'Começar aula 1':'Retomar aula '+(here+1))+' '+ic('arrow')+'</a>':''
 const tools='<div class="row found"><span role="status">'+found+(found===1?' aula':' aulas')+(phase<0&&!term&&filter==='Todas'?' · 56 módulos':'')+'</span>'+jump+(found?'<button class="link" id="allmods" data-click="bulk5">Recolher módulos</button>':'')+'</div>'
@@ -936,7 +949,7 @@ function laterSteps(n){
  const id=n+1,k=mid(n),idx=n%6,task=modTasks[k],m=mods[k],unit=task.units[idx]
  const [idea,practice,sample]=unit,lab=workshops[id],caseText=labCases[k-4][idx],ref=linksToPractice[id]
  const intro=(ref?'<a class="link" href="#/aula/'+ref+'">Retomar '+pad(ref)+' · '+nameOf(ref)+'</a>':'')
- const start=(id===265||id===270?trailPicker():'')+briefFor(id)+para(idea)+intro
+ const start=(id===265||id===270?trailPicker():'')+briefFor(id)+para(idea)+intro+'<details><summary>Onde montar no Studio?</summary>'+para(workbench[k-4])+'</details>'
  const build=plan(id)
  const more=lab?outcome(lab[1]):outcome(caseText)
  const setup=workbench[k-4]
@@ -955,10 +968,10 @@ function laterSteps(n){
  const extra=idx===5?independent:build?independent:para(milestones[k])+finalTask(id)
  const resume=milestones[k]
  return [
- ['Objetivo',m.less[idx],start,'Onde trabalhar?',para(setup)],
+ ['Objetivo',m.less[idx],start,'Qual é a meta do módulo?',para(task.goal)],
  [build?'Construção':'Caso prático',build?nameOf(n):task.name,exampleBody,shortRefs[id]?'Pista de sintaxe':build?'O que observar?':'Onde começar?',refHint(id,build?more:para(setup))],
- ['Na prática',build?'Experimente uma variação':nameOf(n),ask,'Uma pista',para(hints[idx])+(lab?more:'')],
- [idx===5?'Entrega':'Integração',idx===5?'Entregue o projeto':task.name,extra,'Como conferir?',idx===5?para(hints[idx]):build?para(task.goal):outcome(caseText)]
+ ['Na prática',build?'Observe o resultado':nameOf(n),ask,'Uma pista',para(hints[idx])+(lab?more:'')],
+ [idx===5?'Entrega':'Integração',idx===5?'Conclua '+task.name:'Aplique em '+task.name,extra,'Como conferir?',idx===5?para(hints[idx]):build?para(task.goal):outcome(caseText)]
  ]
 }
 courseSteps[5][3][2]+=outcome('Agora crie uma terceira passagem usando só o que aprendeu. A peça deve ficar translúcida e bloquear o personagem. Mantenha as outras duas funcionando.')
@@ -1119,6 +1132,804 @@ const shortRefs={
  185:'O custo novo de uma vizinha é o custo para chegar à sala atual mais o peso da saída. Guarde o menor valor conhecido.',
  198:'A função passada para UpdateAsync recebe o valor atual da chave. Se devolver nil, a gravação é cancelada. Um erro no serviço exige tratamento separado.'
 }
+Object.assign(coaching,{
+ "60": [
+  "Monte uma fila de 500 IDs em ordem inversa. Use os mesmos alvos nas duas buscas.",
+  "Cronometre com os.clock. Some o tempo de ordenar ao da busca binária apenas uma vez por lote."
+ ],
+ "62": [
+  "Marque a entrada como visitada antes de colocá-la na fila. Desenhe um corredor circular.",
+  "Cada sala deve entrar uma vez. Sem novas salas, a fila esvazia e a exploração termina."
+ ],
+ "71": [
+  "Equipe duas espadas com a mesma regra de ataque e cargas diferentes.",
+  "Faça a regra receber o estado de uma espada. Gastar uma carga deve preservar a segunda arma."
+ ],
+ "73": [
+  "Insira uma Part em uma pasta Sala dentro de Workspace. Compare Name, ClassName e Parent na Saída.",
+  "Renomeie a peça como Tesouro. A classe continua Part e o caminho agora termina em Tesouro."
+ ],
+ "75": [
+  "Coloque um Script em ServerScriptService e um LocalScript em StarterPlayerScripts. Identifique cada mensagem com o nome do script.",
+  "Em Play, separe as mensagens por origem. Inspecione RunContext no Script antes de experimentar outra configuração."
+ ],
+ "78": [
+  "Procure Clone na referência de Instance. Localize o tipo devolvido e leia a observação sobre Archivable.",
+  "Duplique uma sala em Play e confira Parent na cópia antes de colocá-la em Workspace."
+ ],
+ "79": [
+  "Dê à porta um atributo Duracao com valor 2. Guarde aberta como estado separado.",
+  "A função abrir consulta Duracao. Mudar o tempo de uma porta deve preservar o estado da vizinha."
+ ],
+ "81": [
+  "Marque duas peças com a tag Porta. Passe cada resultado de GetTagged para uma função registrar.",
+  "Conecte essa função a GetInstanceAddedSignal para receber uma terceira porta criada durante o jogo. Evite registrar duas vezes."
+ ],
+ "83": [
+  "Guarde a conexão de Touched em uma tabela indexada pela porta.",
+  "Quando GetInstanceRemovedSignal avisar, chame Disconnect e retire a entrada. Reaplicar a tag deve produzir um único aviso."
+ ],
+ "84": [
+  "Crie uma função de preparo que encontra as portas e outra que inicia a rodada.",
+  "Chame ambas nessa ordem em um único Script. A rodada só começa quando o registro estiver completo."
+ ],
+ "85": [
+  "Conte chamadas de Heartbeat durante um segundo. Some os intervalos recebidos em vez de presumir 60 quadros.",
+  "Compare o total com os.clock e identifique onde termina a simulação de física no quadro."
+ ],
+ "89": [
+  "Inicie duas tarefas que leem o mesmo fusível disponível e esperam antes de marcar o uso.",
+  "Observe a dupla ativação. Reserve o fusível antes da espera e repita com as mesmas tarefas."
+ ],
+ "90": [
+  "Numere cada bomba armada. Capture o número dentro da tarefa agendada.",
+  "Desarme e rearme antes do prazo. A tarefa antiga só pode agir se seu número ainda for o atual."
+ ],
+ "92": [
+  "Deixe apenas o controlador escrever o estado da rodada. O placar recebe uma consulta de leitura.",
+  "Faça o relógio pedir o encerramento duas vezes. O controlador aceita só a primeira transição."
+ ],
+ "93": [
+  "Use uma chamada direta para perguntar quantos jogadores faltam.",
+  "Quando a rodada iniciar, dispare um BindableEvent para o placar e o áudio no servidor. Desligar o áudio deve preservar o placar."
+ ],
+ "94": [
+  "Faça a regra receber estado e segundos restantes como parâmetros. Use 1, 0 e −1 sem esperar.",
+  "Conecte o relógio real só depois de confirmar que o prazo vencido encerra a rodada."
+ ],
+ "95": [
+  "Registre rodada, estado anterior, evento e estado seguinte na mesma linha.",
+  "Provoque dois avisos de fim. Procure a primeira linha que tenta sair de um estado já encerrado."
+ ],
+ "96": [
+  "Monte uma tabela com início válido, início duplicado e fim antecipado.",
+  "Percorra os casos e use assert para comparar cada estado devolvido ao esperado. Inclua o nome do caso na falha."
+ ],
+ "97": [
+  "Ponha a base da torre em (0, 5, 0). Mova o alvo dez studs em X e depois dez em Z.",
+  "Observe por cima qual direção mudou. Y controla a altura."
+ ],
+ "99": [
+  "Subtraia a posição da torre da posição do alvo. Leia Magnitude antes de usar Unit.",
+  "Se a distância for zero, mantenha a orientação atual. Coloque o alvo exatamente sobre a origem para conferir."
+ ],
+ "101": [
+  "Compare LookVector com a direção unitária do alvo usando Dot.",
+  "Para uma abertura total de 90°, compare o resultado ao cosseno de 45°. Experimente um alvo atrás."
+ ],
+ "102": [
+  "Use Cross entre a direção da mira e o eixo vertical. Verifique se o resultado é perpendicular a ambos com Dot.",
+  "Ao apontar para cima, os vetores ficam paralelos. Escolha outro eixo auxiliar antes de normalizar."
+ ],
+ "103": [
+  "Observe RightVector, UpVector e LookVector de uma plataforma antes e depois de girá-la 90° em Y.",
+  "Compare as direções com as setas do Studio. O eixo vertical continua apontando para cima."
+ ],
+ "106": [
+  "Marque o centro do modelo com o pivô. Crie uma orientação com CFrame.lookAt usando a origem e o destino.",
+  "Aplique PivotTo e observe a frente local. Se o modelo andar de lado, confira a orientação do pivô."
+ ],
+ "107": [
+  "Faça duas plataformas percorrerem dez studs. Em uma use Lerp com tempo decorrido dividido pela duração.",
+  "Na outra use TweenService com duração igual. Compare as posições na metade do tempo com curvas diferentes."
+ ],
+ "108": [
+  "A cada intervalo, atualize a velocidade pela aceleração vezes o intervalo. Depois atualize a posição pela velocidade vezes o intervalo.",
+  "Compare um segundo dividido em dez e em cem passos. Meça a diferença."
+ ],
+ "109": [
+  "Una duas peças sem âncora por WeldConstraint. Leia AssemblyMass e AssemblyCenterOfMass.",
+  "Aumente a densidade de uma peça. O centro deve se aproximar do lado mais pesado."
+ ],
+ "111": [
+  "Crie um Attachment no projétil e outro no destino fixo. Ligue ambos a AlignPosition.",
+  "Solte apenas o projétil. Se não se mover, confira força máxima, âncora e referências."
+ ],
+ "112": [
+  "Faça o projétil atravessar uma placa com CanCollide desligado. Observe Touched e um raio separadamente.",
+  "Desligue CanTouch e depois CanQuery. Registre qual observação desaparece em cada mudança."
+ ],
+ "113": [
+  "Crie grupos para projéteis e personagens no editor de colisão. Desmarque apenas a interseção desses grupos.",
+  "Atribua as peças e dispare em direção à parede atrás do personagem. A parede ainda deve bloquear."
+ ],
+ "114": [
+  "No servidor, consulte GetNetworkOwner em um projétil livre durante Play.",
+  "Compare com a simulação atribuída ao servidor. Decida o dano usando a regra do servidor em ambos os casos."
+ ],
+ "115": [
+  "Ponha uma parede entre sensor e alvo. Compare a lista de peças próximas com o primeiro impacto do raio.",
+  "O alvo pode estar dentro da área e ainda assim ficar escondido atrás da parede."
+ ],
+ "117": [
+  "Desenhe uma zona quadrada com uma Part translúcida e consulte GetPartBoundsInBox.",
+  "Coloque um alvo no canto. Compare com uma consulta de raio igual à metade da largura."
+ ],
+ "118": [
+  "Desloque uma esfera entre duas posições separadas por uma placa fina. Use Spherecast no deslocamento.",
+  "Compare com um raio que passa rente à borda. A esfera tem largura e pode atingir a placa."
+ ],
+ "119": [
+  "Calcule pontos sucessivos com posição inicial, velocidade e metade da aceleração vezes o tempo ao quadrado.",
+  "Trace um raio entre cada par. Reduza o intervalo pela metade e compare o impacto."
+ ],
+ "120": [
+  "Marque cada segmento com uma peça ancorada com CanQuery desligado. Conte os segmentos de um disparo.",
+  "Limite as reflexões e remova as marcas ao terminar. Confira se o laser não detecta o próprio desenho."
+ ],
+ "122": [
+  "No servidor, mude a cor de uma bandeira. Em um cliente, altere a cor só na cópia local.",
+  "Compare os dois clientes e o servidor antes de uma nova alteração."
+ ],
+ "123": [
+  "Guarde o placar da rodada em uma variável e os pontos pessoais em uma tabela por UserId.",
+  "Marque um ponto no primeiro cliente. Ambos veem o total, mas só um registro pessoal muda."
+ ],
+ "124": [
+  "Registre PlayerAdded e CharacterAdded separadamente. Reinicie o avatar.",
+  "O personagem muda enquanto a sessão permanece. Em PlayerRemoving, descarte as conexões daquela sessão."
+ ],
+ "125": [
+  "Deixe a bola reagir à física e mantenha o placar no servidor.",
+  "Faça a bola atravessar o gol já com a rodada encerrada. O placar deve ficar igual."
+ ],
+ "126": [
+  "Inicie Servidor e Clientes com dois jogadores. Mostre o nome de cada equipe nas três janelas.",
+  "Reinicie só um avatar e compare a equipe antes e depois."
+ ],
+ "133": [
+  "Liste o que o cliente pede ao abrir o baú e o que o servidor já conhece.",
+  "Envie apenas o identificador. O servidor consulta a recompensa no próprio catálogo."
+ ],
+ "134": [
+  "No servidor, encontre o baú pelo ID e consulte a posição do personagem que enviou o pedido.",
+  "Confira dono, alcance e disponibilidade antes de conceder. Afaste o personagem e observe a recusa."
+ ],
+ "135": [
+  "Experimente a função de validação localmente com 0, 1, 101 e math.huge para um limite de 100.",
+  "Aceite apenas números finitos, inteiros e dentro da faixa. Confira também se o valor é igual a si mesmo para rejeitar NaN."
+ ],
+ "136": [
+  "Registre o último uso por jogador e por ação usando o relógio do servidor.",
+  "Com intervalo de um segundo, simule pedidos nos instantes 0, 0,2 e 1. O segundo deve ser recusado."
+ ],
+ "138": [
+  "Conte recusas por motivo em uma tabela. Use categorias como longe e indisponível.",
+  "Mostre o resumo no fim da rodada sem nomes nem conteúdo enviado pelo jogador."
+ ],
+ "139": [
+  "Simule três avisos numerados com atrasos de 0,1, 0,4 e 0,2 segundo.",
+  "Ordene pela versão e depois omita um aviso. Diferencie atraso de uma atualização ausente."
+ ],
+ "140": [
+  "Faça uma cópia visual da bandeira mover-se até a última posição confirmada.",
+  "Compare com antecipar o movimento local. Ao chegar uma correção, mantenha a posição oficial no servidor."
+ ],
+ "142": [
+  "Ao entrar, peça o retrato completo da rodada com o número da versão.",
+  "Entre depois da captura. O novo placar deve mostrar a equipe que já tem a bandeira."
+ ],
+ "143": [
+  "Em dois clientes, interaja com a bandeira quase ao mesmo tempo. Registre a ordem no servidor.",
+  "Repita com atraso simulado na entrega dos avisos. Ambos precisam terminar com o mesmo dono."
+ ],
+ "144": [
+  "Conte os envios durante dez segundos de bandeira parada e dez em movimento.",
+  "Envie mudanças de posse apenas quando o dono mudar. Compare as contagens sem perder o estado inicial."
+ ],
+ "146": [
+  "Registre uma linha para CharacterAdded e outra para a morte do Humanoid.",
+  "Reinicie o personagem duas vezes. O novo Humanoid precisa de uma conexão própria."
+ ],
+ "147": [
+  "Encontre a cabeça pelo nome e use um Attachment como ponto de referência.",
+  "Compare dois avatares de alturas diferentes. Observe se o acessório acompanha a cabeça."
+ ],
+ "148": [
+  "Coloque duas SpawnLocations em lados opostos da arena. Defina RespawnLocation no servidor.",
+  "Troque a referência e reinicie. Confirme onde o personagem aparece antes de liberar o movimento."
+ ],
+ "149": [
+  "Crie uma Tool sem cabo com RequiresHandle desligado. Conte cada Activated.",
+  "Equipe e desequipe três vezes. Um clique deve gerar uma linha. Confira onde conectou o evento."
+ ],
+ "150": [
+  "Toque a animação ao usar a ferramenta e aguarde a decisão do servidor para alterar a vida.",
+  "Use a ferramenta fora de alcance. A animação pode começar, mas a vida continua intacta."
+ ],
+ "152": [
+  "Dê o nome Dash à ação. Faça teclado e botão de toque chamarem a mesma função.",
+  "Observe as entradas pelo UserInputService e retire qualquer segunda chamada para o mesmo gesto."
+ ],
+ "153": [
+  "Mude o ícone da ação quando a entrada preferida mudar. Mantenha o tempo de recarga fora da interface.",
+  "Troque de controle durante a recarga. A indicação muda e o prazo permanece."
+ ],
+ "154": [
+  "Coloque uma TextBox na tela e use a tecla do dash enquanto escreve.",
+  "Ignore entradas consumidas e confira GetFocusedTextBox. Feche a caixa e use a mesma tecla."
+ ],
+ "155": [
+  "Pegue a posição da câmera e gere um raio com ViewportPointToRay no centro da tela.",
+  "Marque o primeiro impacto. Gire a câmera sem mover o personagem e acompanhe a marca."
+ ],
+ "156": [
+  "Aproxime a câmera de uma parede e verifique o espaço entre o avatar e a posição desejada.",
+  "Aproxime a câmera ao encontrar obstáculo. Compare com o efeito de tremor desligado."
+ ],
+ "158": [
+  "Centralize um Frame usando AnchorPoint e Position em 0,5 nos dois eixos.",
+  "Adicione UIListLayout aos itens. Reduza a largura e confira se a ordem se mantém."
+ ],
+ "159": [
+  "Crie uma ScrollingFrame com dez itens e tamanho vertical automático do conteúdo.",
+  "No emulador, alcance o último item em retrato sem encobrir o botão de voltar."
+ ],
+ "160": [
+  "Mostre o item como pendente ao tocar. Altere a quantidade apenas na resposta do servidor.",
+  "Simule uma recusa. O indicador de espera deve sumir e a quantidade permanecer igual."
+ ],
+ "161": [
+  "Marque o item equipado com texto e contorno. Percorra a lista sem mouse.",
+  "Aumente o tamanho das letras. Verifique se a seleção continua visível e o texto cabe."
+ ],
+ "162": [
+  "Compare 0, 1 e 2 unidades usando frases completas em dois idiomas.",
+  "Troque a língua no emulador e examine a frase mais longa na menor largura."
+ ],
+ "163": [
+  "Use uma animação de sua autoria compatível com o rig. Carregue-a uma vez pelo Animator.",
+  "Guarde a faixa devolvida. Inicie, interrompa e reproduza novamente sem acumular faixas."
+ ],
+ "164": [
+  "Adicione um marcador no instante do impacto e observe GetMarkerReachedSignal.",
+  "Misture a ação com a corrida e confira se o marcador corresponde ao golpe visível."
+ ],
+ "165": [
+  "Use o marcador para disparar uma faísca. Decida o dano com a regra no servidor.",
+  "Desative a faísca. O resultado da ação precisa continuar igual."
+ ],
+ "166": [
+  "Coloque o som em um Attachment da peça e caminhe para longe dela.",
+  "Ajuste a distância de atenuação e agrupe efeitos semelhantes para controlar o volume."
+ ],
+ "167": [
+  "Ligue dois Attachments por um Beam e use Emit para uma rajada curta.",
+  "Compare com uma Trail em movimento. Ao encerrar, confira se todos os efeitos desaparecem."
+ ],
+ "169": [
+  "Faça o jogador escolher um baú e observar a recompensa. Deixe claro como iniciar a próxima tentativa.",
+  "Registre o tempo até a primeira decisão e o que muda na tentativa seguinte."
+ ],
+ "170": [
+  "Dê ao jogador três tentativas. Defina a vitória antes de descontar a tentativa final.",
+  "Experimente ganhar no último baú e perder os três. Exiba só um resultado por rodada."
+ ],
+ "173": [
+  "Use um baú que dá 10 moedas em um quarto das aberturas e zero nas demais.",
+  "A média prevista é 2,5. Para a variância, pondere os quadrados das distâncias de cada prêmio até a média."
+ ],
+ "174": [
+  "Use uma semente fixa e conte prêmios em 100 e 10 mil aberturas simuladas.",
+  "Divida o saldo pelo número de tentativas. Repita com outras sementes para verificar a variação."
+ ],
+ "175": [
+  "Registre alcance, dano e recarga em uma tabela. Passe essa ficha à função de ataque.",
+  "Crie uma segunda habilidade mudando apenas o alcance. Use o mesmo alvo nas duas."
+ ],
+ "177": [
+  "No servidor, meça a distância entre atacante e alvo. Trace um raio até o alvo ignorando o atacante.",
+  "Ponha uma parede no caminho. Mesmo dentro do alcance, o golpe deve parar nela."
+ ],
+ "178": [
+  "Comece com dano 12 e defesa 5. Aplique um bônus de defesa 2 durante três segundos.",
+  "Compare um golpe durante o efeito e outro após expirar. A defesa original deve voltar a 5."
+ ],
+ "179": [
+  "Numere cada preparação de ataque. Antes do impacto, compare o número e o personagem atual.",
+  "Interrompa o golpe trocando de personagem. A tarefa anterior deve sair sem aplicar dano."
+ ],
+ "180": [
+  "Mostre a preparação imediatamente e espere o servidor confirmar para exibir o número de dano.",
+  "Compare um ataque válido e outro bloqueado. Limpe o indicador em ambos."
+ ],
+ "181": [
+  "Dê ao guardião um alvo visível e uma posição lembrada. Esconda o alvo atrás de uma parede.",
+  "Ao perder a visão, caminhe até a última posição conhecida. Apague a lembrança após o prazo."
+ ],
+ "183": [
+  "Crie um caminho com CreatePath. Use ComputeAsync entre o guardião e o destino e confira Status antes dos pontos.",
+  "Bloqueie um trecho ainda à frente. Recalcule a rota a partir da posição atual."
+ ],
+ "186": [
+  "Divida doze guardiões em quatro grupos e atualize um grupo por quadro.",
+  "Conte decisões por quadro. Compare o tempo de reação com atualizar todos juntos."
+ ],
+ "187": [
+  "Crie uma definição de espada e duas cópias com identificadores próprios.",
+  "Reduza a durabilidade de uma. O nome compartilhado permanece e só uma cópia se desgasta."
+ ],
+ "188": [
+  "Defina capacidade cinco e tente adicionar três poções quando já há quatro.",
+  "Escolha entre recusar e aceitar parcialmente. Informe quanto entrou antes de equipar."
+ ],
+ "190": [
+  "Ligue duas missões iniciais a uma terceira que exige ambas. Marque apenas uma como feita.",
+  "Libere a terceira só após a segunda conclusão. Detecte ciclos antes de iniciar o diário."
+ ],
+ "191": [
+  "Simule cinco rodadas com ganho de dez e gasto de oito moedas por rodada.",
+  "Compare o saldo final com um gasto de doze. Registre quando o jogador não consegue pagar."
+ ],
+ "192": [
+  "Separe a contagem da equipe da contribuição individual. Use um identificador para a rodada.",
+  "Entregue itens com dois jogadores. Ao reiniciar, confirme que entregas antigas não alteram o novo total."
+ ],
+ "194": [
+  "Substitua a referência à espada por seu ID em uma cópia do perfil. Converta a posição em três números.",
+  "Reconstrua a posição e consulte o catálogo com o ID. Compare com o objeto original."
+ ],
+ "195": [
+  "Monte uma tabela por jogador e um índice separado por equipe.",
+  "Troque um jogador de equipe. Confira se o índice antigo ainda o encontra."
+ ],
+ "203": [
+  "Simule um débito concluído e uma entrega pendente em duas tabelas. Use um ID por operação.",
+  "Reprocesse a pendência duas vezes. A entrega deve ocorrer uma única vez e o débito permanecer igual."
+ ],
+ "204": [
+  "Separe duas cópias fictícias de um perfil com saldos diferentes. Compare versão, itens e operações.",
+  "Restaure apenas uma terceira cópia. Anote quais operações precisariam ser reaplicadas."
+ ],
+ "205": [
+  "Classifique moedas, vaga temporária e resultado de uma consulta recente pelo que deve sobreviver ao fechamento do servidor.",
+  "Simule a perda do cache. O saldo durável deve continuar disponível."
+ ],
+ "207": [
+  "Modele duas salas e envie um aviso de nova rodada com versão. Desligue uma das ouvintes.",
+  "Ao voltar, a sala consulta o estado atual. Não dependa de receber avisos antigos."
+ ],
+ "208": [
+  "Simule uma lista de doze pontuações em páginas de cinco. Comece com a maior.",
+  "Consulte a página atual e avance só se houver outra. A última deve conter dois resultados."
+ ],
+ "209": [
+  "Simule a saída de uma sala para outra com dois participantes e um ID de sessão.",
+  "No destino, confirme a participação no servidor antes de liberar a partida. Use um simulador local para a transição."
+ ],
+ "210": [
+  "Faça o segundo participante falhar na primeira tentativa de transporte.",
+  "Mantenha a vaga até o prazo e repita só para quem ficou. Confirme que ninguém aparece duas vezes."
+ ],
+ "211": [
+  "Em uma tabela de teste, simule respostas 200 com JSON, 404 e 200 com conteúdo inválido.",
+  "Verifique o status antes de decodificar. Separe falha de leitura de item inexistente."
+ ],
+ "213": [
+  "Desenhe o caminho de uma mudança de catálogo criada fora do jogo até o servidor.",
+  "Marque onde o dado cruza a fronteira do jogo. Simule a resposta externa com uma tabela local."
+ ],
+ "214": [
+  "Use um catálogo fictício e deixe a decisão de acesso no servidor. Não coloque credenciais no exemplo.",
+  "Liste apenas os campos do produto que o cliente precisa receber."
+ ],
+ "216": [
+  "Crie três registros fictícios com data e finalidade. Dê um prazo de retenção a cada categoria.",
+  "Avance o relógio simulado e confira quais registros foram removidos dos índices e das cópias de teste."
+ ],
+ "218": [
+  "Escreva a ação de construir uma torre com custo 50. Defina o resultado com saldo 49, 50 e 51.",
+  "Inclua um terreno ocupado. A recusa deve preservar o saldo."
+ ],
+ "219": [
+  "Defina um limite de tempo para colocar a torre e uma carga fixa de unidades.",
+  "Meça várias construções e registre a mais lenta junto ao consumo de memória observado."
+ ],
+ "220": [
+  "Trace a construção do clique até o desconto. Marque quem valida posição e saldo.",
+  "Retire a interface do desenho e verifique se a regra ainda pode ser executada no servidor."
+ ],
+ "221": [
+  "Separe construção, economia e efeitos em cartões. Ligue cada cartão aos dados que usa.",
+  "Mova o custo de uma torre e conte quantos cartões precisam mudar."
+ ],
+ "222": [
+  "Registre por que escolheu uma fila única ou uma por equipe. Inclua uma consequência observável.",
+  "Descreva em que volume de jogadores valeria rever a decisão."
+ ],
+ "223": [
+  "Conte quantos módulos importam Combate e quantas responsabilidades ele acumula.",
+  "Isole o cálculo de dano e observe se ele ainda depende de sons ou interface."
+ ],
+ "225": [
+  "Passe a regra de dano como função, avise ouvintes após o golpe e adapte o formato antigo na entrada.",
+  "Desligue um ouvinte. O cálculo deve continuar funcionando."
+ ],
+ "226": [
+  "Comece no ponto em que a vida diminui. Siga os chamadores até encontrar a entrada do ataque.",
+  "Registre o valor do dano em cada passagem e localize a primeira transformação."
+ ],
+ "227": [
+  "Grave o resultado atual de um ataque comum, um bloqueio e um golpe fatal.",
+  "Rode os mesmos casos depois da reforma. Separe diferenças intencionais das regressões."
+ ],
+ "228": [
+  "Mantenha a assinatura antiga chamando a regra nova por dentro. Migre um chamador por vez.",
+  "Retire a ponte somente após confirmar que nenhum chamador depende dela."
+ ],
+ "229": [
+  "Para uma mochila de capacidade dez, compare quantidades 0, 1, 9, 10 e 11.",
+  "Registre o limite exato em que a resposta muda e confira que a recusa preserva o saldo."
+ ],
+ "231": [
+  "Passe uma função de relógio à regra. Faça a função devolver 9 e depois 10 para um prazo de 10.",
+  "Substitua também o sorteio por uma sequência fixa e simule um armazenamento que falha uma vez."
+ ],
+ "232": [
+  "Percorra compra, débito, inventário e atualização da tela com um pedido identificado.",
+  "Interrompa a entrega e confira se a tela consegue reconciliar o saldo ao retomar."
+ ],
+ "234": [
+  "Registre a sequência de eventos com número de rodada. Remova efeitos até sobrar o menor caso que ainda falha.",
+  "Pause na primeira divergência e examine os chamadores."
+ ],
+ "235": [
+  "Em uma cópia de estudo, divida a cena em cenário e lógica. Defina quem revisa cada mudança.",
+  "Identifique uma versão anterior no histórico e anote como recuperá-la sem alterar o jogo publicado."
+ ],
+ "236": [
+  "Em uma cópia local versionada, crie uma branch para alterar uma regra de dano.",
+  "Revise o diff antes do commit. Explique na revisão qual caso comprova a mudança."
+ ],
+ "237": [
+  "Em duas branches de treino, altere o mesmo limite. Compare os dois resultados ao unir as versões.",
+  "Resolva preservando o requisito escolhido e valide a recuperação com um revert na cópia."
+ ],
+ "238": [
+  "Mapeie um ModuleScript para o arquivo correspondente em um projeto de exemplo.",
+  "Compare o caminho no Explorer e no disco. Defina qual origem prevalece antes de sincronizar."
+ ],
+ "239": [
+  "Escolha uma biblioteca candidata e anote versão, licença e dependências indiretas.",
+  "Compare a lista com a versão fixada pelo projeto antes de aceitar uma atualização."
+ ],
+ "247": [
+  "Marque os objetos interativos de um bairro. Registre quando cada peça aparece e desaparece do cliente.",
+  "Atravesse o bairro duas vezes e conte conexões ativas por peça. Remova as antigas quando ela sair."
+ ],
+ "248": [
+  "Escolha uma loja distante e exiba uma indicação provisória enquanto sua peça estiver ausente.",
+  "Defina um prazo de espera e aceite a chegada posterior. A interface precisa continuar respondendo."
+ ],
+ "249": [
+  "Separe a cidade em três anéis de distância. Atualize os letreiros próximos com maior frequência.",
+  "Afaste a câmera aos poucos e compare o número de atualizações em cada anel."
+ ],
+ "251": [
+  "Cronometre dois cálculos iniciados com task.spawn. Observe onde cada um cede a execução.",
+  "Compare com tarefas em Actors separados usando a linha do tempo. Iniciar duas tarefas não garante execução simultânea."
+ ],
+ "252": [
+  "Divida pontos do mapa em dois lotes. Entregue cada lote a um Actor para calcular distâncias.",
+  "Use apenas operações permitidas em paralelo. Sincronize antes de escrever nas peças e compare com o resultado serial."
+ ],
+ "253": [
+  "Rotule três ambientes e dê ao protótipo um conjunto próprio de dados fictícios.",
+  "Mostre o nome do ambiente antes de gravar. Interrompa a simulação se o destino estiver indefinido."
+ ],
+ "254": [
+  "Liste os sons, malhas e animações da cena com origem e permissão de uso.",
+  "Troque um recurso indisponível por uma peça de autoria própria e confira a cena em uma sessão de teste."
+ ],
+ "255": [
+  "Percorra o jogo sem áudio, com teclado e em tela estreita. Anote onde uma ação ficou impossível.",
+  "Relacione o conteúdo realmente presente à classificação e aos dispositivos que pretende oferecer."
+ ],
+ "256": [
+  "Use o fluxo padrão de conversa do TextChatService em uma sessão de teste.",
+  "Verifique se sua interface preserva as restrições de comunicação. Nunca redistribua o texto bruto por um evento próprio."
+ ],
+ "257": [
+  "Compare a promessa da capa com os primeiros trinta segundos da partida.",
+  "Escolha uma captura real e verifique se o jogador consegue encontrar a ação representada."
+ ],
+ "259": [
+  "Pergunte onde ocorre a desistência entre entrar, iniciar e terminar. Dê um nome estável a cada evento.",
+  "Registre uma sessão fictícia na Saída. Procure eventos duplicados antes de integrar AnalyticsService."
+ ],
+ "261": [
+  "Compare uma vitória em duas partidas com cinquenta em cem. Ambas as taxas são iguais.",
+  "Acrescente uma derrota a cada grupo e recalcule. Observe qual estimativa oscila mais."
+ ],
+ "262": [
+  "Divida perfis fictícios entre duas versões de tutorial. Mantenha a versão na segunda visita.",
+  "Compare conclusão e tempo até a primeira ação. Decida quando interromper uma variante prejudicial."
+ ],
+ "263": [
+  "Simule uma configuração de evento com ligado e duração. Defina um padrão local seguro.",
+  "Passe um valor ausente e uma duração inválida antes de ligar ao serviço. Verifique como desligar o evento."
+ ],
+ "264": [
+  "Simule recompensas duplicadas. Registre o primeiro aviso, o impacto e o momento em que desativou a entrega.",
+  "Reproduza uma compra de teste após a correção e registre como detectar uma repetição."
+ ],
+ "265": [
+  "Escolha um público concreto, como quem joga no celular por cinco minutos.",
+  "Descreva a primeira decisão que essa pessoa deve conseguir tomar sem instruções externas."
+ ],
+ "266": [
+  "Desenhe três ações em ciclo. Por exemplo, explorar, coletar e melhorar uma ferramenta.",
+  "Retire loja e placar temporariamente. Confira se o jogador ainda tem motivo para repetir."
+ ],
+ "267": [
+  "Escolha a mecânica que pode inviabilizar o projeto. Isole-a em uma Baseplate.",
+  "Defina uma alternativa menor caso o protótipo falhe no dispositivo escolhido."
+ ],
+ "268": [
+  "Escolha um dispositivo de referência e uma cena repetível. Registre quantidade de jogadores, duração e limite de tempo por quadro.",
+  "Guarde a primeira medição para comparar com a versão jogável."
+ ],
+ "269": [
+  "Divida o projeto em três entregas jogáveis. Dê a cada uma uma dependência e uma condição de conclusão.",
+  "Se trabalhar sozinho, reserve uma sessão independente para revisar cada entrega."
+ ],
+ "270": [
+  "Use peças simples para montar a ação mais incerta. Faça uma tentativa válida, uma inválida e um reinício.",
+  "Escolha a especialização que resolve a maior limitação observada. Salve o protótipo para levar à trilha."
+ ],
+ "271": [
+  "Construa apenas a rota entre nascimento, primeira decisão e fim da partida.",
+  "Percorra a rota com um avatar novo e remova qualquer obstáculo que dependa de conhecimento externo."
+ ],
+ "272": [
+  "Faça uma função receber estado e ação e devolver o próximo estado. Ligue uma única entrada à regra.",
+  "Mostre na tela o resultado devolvido. Trocar o botão não deve exigir mudar a regra."
+ ],
+ "273": [
+  "Faça o cliente solicitar a ação. Valide no servidor e devolva o resultado confirmado.",
+  "Use primeiro um perfil fictício. Reconecte e compare o progresso com o último estado salvo."
+ ],
+ "274": [
+  "Sinalize uma ação disponível com texto e ícone. Ao concluir, combine mudança visual e som.",
+  "Desative o áudio e use apenas o teclado. Confirme que o resultado ainda fica claro."
+ ],
+ "275": [
+  "Observe a primeira tentativa sem indicar o caminho. Com consentimento, anote apenas ações e hesitações.",
+  "Se estiver sozinho, reveja a sua própria sessão e registre que já conhecia o percurso."
+ ],
+ "276": [
+  "Agrupe os problemas por impacto e frequência. Corrija primeiro um bloqueio de progresso.",
+  "Refaça o trecho nas mesmas condições e registre se o bloqueio desapareceu."
+ ],
+ "277": [
+  "Relacione cada requisito à cena em que é demonstrado. Verifique separadamente os acessos de teste.",
+  "Procure ferramentas de depuração ainda expostas e confira o comportamento com um jogador comum."
+ ],
+ "278": [
+  "Simule dois clientes tentando a mesma ação com o armazenamento temporariamente indisponível.",
+  "Restabeleça o serviço e confira se houve perda ou duplicação do resultado."
+ ],
+ "279": [
+  "Repita a cena da aula 268 com a mesma carga. Compare mediana, p95 e memória.",
+  "Identifique a maior regressão e salve uma captura do trecho correspondente."
+ ],
+ "280": [
+  "Trabalhe com cópias fictícias de dois perfis antigos. Aplique a migração duas vezes.",
+  "Compare os saldos e restaure uma terceira cópia. Registre quais campos foram transformados."
+ ],
+ "281": [
+  "Escreva os passos para iniciar a partida, localizar um erro e voltar à versão anterior.",
+  "Siga as instruções em uma sessão limpa e complete o primeiro passo que precisou adivinhar."
+ ],
+ "282": [
+  "Demonstre uma partida do início ao fim e uma falha recuperável. Salve a versão de referência antes de continuar.",
+  "Registre um limite conhecido, como a maior carga já medida, e onde vê-lo no Studio."
+ ],
+ "283": [
+  "Pegue um exemplo real da versão salva e escreva o resultado antigo e o novo para a mesma entrada.",
+  "Defina o que deve acontecer se a mudança chegar no meio de uma rodada."
+ ],
+ "284": [
+  "Localize cada leitor e cada escritor do campo afetado. Inclua interface e dados antigos.",
+  "Separe o que precisa mudar do que apenas precisa de verificação."
+ ],
+ "285": [
+  "Abra um perfil fictício criado antes do pedido. Aplique um padrão explícito ao campo ausente.",
+  "Carregue o mesmo perfil duas vezes e verifique se o valor continua estável."
+ ],
+ "286": [
+  "Rode as mesmas entradas nas versões anterior e nova. Marque as diferenças exigidas pelo pedido.",
+  "Investigue qualquer diferença fora dessa lista antes de aprovar a mudança."
+ ],
+ "287": [
+  "Escolha uma alternativa que também resolva o pedido. Compare ambas com a mesma carga e os mesmos perfis.",
+  "Explique qual medida mudaria sua escolha e como obtê-la."
+ ],
+ "288": [
+  "Organize uma demonstração curta com problema, decisão e evidência de resultado.",
+  "Retire nomes, chaves e recursos sem autorização. Inclua uma limitação e o próximo experimento."
+ ],
+ "289": [
+  "Escolha uma função numérica e identifique entradas, operações e retorno no código fonte.",
+  "Separe o trabalho de preparar a função do custo de executá-la muitas vezes. Não atribua ganhos ao compilador sem medir."
+ ],
+ "290": [
+  "Modele uma árvore de habilidades com um tipo recursivo e uma folha sem filhos.",
+  "Compare uma transformação simples de tipo com a declaração manual. Observe o diagnóstico ao inserir uma folha inválida."
+ ],
+ "291": [
+  "Crie duas instâncias com a mesma metatabela e compare identidade e métodos acessíveis.",
+  "Registre uma delas em uma tabela de valores fracos. Remova referências fortes sem presumir quando ocorrerá a coleta."
+ ],
+ "293": [
+  "Aceite apenas comandos de uma lista fechada, como somar e limitar, seguidos de um número.",
+  "Separe os tokens, valide a quantidade e interprete cada operação. Rejeite texto desconhecido sem executá-lo."
+ ],
+ "294": [
+  "Use a mesma lista de números em duas versões da função crítica e compare as saídas antes dos tempos.",
+  "Se a opção nativa estiver disponível, alterne as execuções. Registre a indisponibilidade quando necessário."
+ ],
+ "296": [
+  "Consulte math.noise com coordenadas de mundo divididas por uma escala fixa. Separe água e terra por um limite.",
+  "Altere só a escala e observe como muda o tamanho das regiões."
+ ],
+ "297": [
+  "Gere duas regiões de dezesseis células usando coordenadas globais.",
+  "Produza as regiões em ordem inversa e compare as alturas na fronteira."
+ ],
+ "298": [
+  "Crie uma sala por nó e conecte cada sala nova a uma já acessível.",
+  "Acrescente um atalho e confira se a saída ainda exige passar pela chave."
+ ],
+ "299": [
+  "Percorra o mapa a partir da entrada e conte salas alcançadas e células ocupadas.",
+  "Repita com sementes conhecidas e guarde a primeira que deixar a saída isolada."
+ ],
+ "300": [
+  "Gere o mundo com a mesma semente e registre apenas os IDs de baús já abertos.",
+  "Recrie o terreno e reaplique as diferenças. Confira se a recompensa continua indisponível."
+ ],
+ "302": [
+  "Divida o chefe em fases por vida e ações por fase. Faça a troca ocorrer durante a preparação de um ataque.",
+  "Ao sair da fase, cancele a ação pendente antes de ativar a nova."
+ ],
+ "303": [
+  "Marque a saída com custo zero e espalhe custos crescentes pelos vizinhos livres.",
+  "Faça os agentes escolherem vizinhos mais baratos. Use desvio local ao disputar uma célula."
+ ],
+ "304": [
+  "Guarde posição e velocidade por ID. Atualize só os IDs presentes nas duas coleções.",
+  "Retire a velocidade de um agente. Apenas ele deve ficar parado."
+ ],
+ "305": [
+  "Atualize agentes distantes em intervalos maiores e use o tempo acumulado para calcular o deslocamento.",
+  "Aproxime a câmera e observe a passagem ao ritmo normal."
+ ],
+ "306": [
+  "Reproduza a mesma onda com cada abordagem. Compare tempo por quadro e agentes que chegaram ao destino.",
+  "Uma melhora de tempo acompanhada de agentes presos exige revisão da rota."
+ ],
+ "307": [
+  "Meça distância de frenagem em piso plano e em uma rampa. Use a mesma velocidade inicial.",
+  "Compare a normal da superfície com a direção desejada antes de projetar o movimento no chão."
+ ],
+ "308": [
+  "Mostre a posição antecipada no cliente e a confirmada pelo servidor com duas marcas.",
+  "Simule atraso e observe como cresce a distância entre as marcas."
+ ],
+ "310": [
+  "Guarde comandos numerados. Receba uma posição confirmada e reaplique apenas entradas posteriores à confirmação.",
+  "Suavize a apresentação visual e preserve o estado corrigido para a próxima simulação."
+ ],
+ "311": [
+  "Registre posições em uma janela curta de tempo do servidor. Consulte uma posição dentro dela e outra anterior.",
+  "Limite a consulta ao histórico permitido e compare a percepção dos dois jogadores."
+ ],
+ "312": [
+  "Registre a versão do Studio e as opções de autoridade disponíveis no projeto de teste.",
+  "Compare as responsabilidades documentadas com seu controlador e mantenha uma opção funcional sem o recurso experimental."
+ ],
+ "314": [
+  "No plugin, leia Selection:Get() e mostre o caminho completo das peças selecionadas.",
+  "Troque a seleção por um modelo e depois limpe tudo. A lista deve acompanhar as três situações."
+ ],
+ "315": [
+  "Crie um botão na barra do plugin que alterna a visibilidade de uma janela.",
+  "Abra, feche e reabra. O mesmo botão deve controlar uma única janela."
+ ],
+ "316": [
+  "Inicie uma gravação no ChangeHistoryService antes de renomear três peças. Confirme ao terminar.",
+  "Use desfazer uma vez e confira os três nomes. Depois refaça e compare."
+ ],
+ "317": [
+  "Associe cada linha de aviso à referência do objeto. Use a seleção do Studio para localizar a peça.",
+  "Crie dois objetos com nomes iguais. O aviso precisa selecionar exatamente o que falhou."
+ ],
+ "318": [
+  "Liste o que o plugin lê e altera. Desligue-o durante uma inspeção e limpe conexões pendentes.",
+  "Registre os passos para voltar à versão anterior sem perder o trabalho do criador."
+ ],
+ "319": [
+  "Defina cores de superfície e texto, um espaçamento e dois tamanhos de fonte em uma tabela.",
+  "Troque o tema nessa tabela e confira dois componentes diferentes."
+ ],
+ "320": [
+  "Crie um botão com estados disponível, selecionado e indisponível.",
+  "Receba texto e ação como parâmetros. Mostre as três variantes lado a lado."
+ ],
+ "322": [
+  "Derive o total visível da lista de itens. Atualize a lista e observe o novo total.",
+  "Desmonte a janela e verifique se o evento deixou de atualizar a interface antiga."
+ ],
+ "323": [
+  "Guarde o ID do item selecionado e altere o preço de outro item.",
+  "Conte quantas linhas foram reconstruídas e confira se a seleção permaneceu no mesmo botão."
+ ],
+ "324": [
+  "Monte uma galeria com lista vazia, nome longo, quantidade máxima e texto em dois idiomas.",
+  "Use o menor tamanho de tela previsto e verifique o acesso ao último controle."
+ ],
+ "325": [
+  "Modele três direitos fictícios. Compare acesso permanente, item consumível e benefício por período.",
+  "Simule nova entrada e fim do período. Anote quais direitos permanecem disponíveis."
+ ],
+ "326": [
+  "Crie uma oferta fictícia com item, quantidade, duração e preço legíveis juntos.",
+  "Feche a oferta sem escolher nada. A partida deve continuar normalmente."
+ ],
+ "327": [
+  "Simule três respostas de elegibilidade. Permitida, restrita e indisponível.",
+  "Exiba a oferta apenas quando houver permissão aplicável. Consulte as regras oficiais antes de publicar."
+ ],
+ "329": [
+  "Simule a entrega de um recibo fictício duas vezes. Registre o identificador junto ao benefício concedido.",
+  "Reconecte o perfil e confira se houve exatamente uma entrega."
+ ],
+ "330": [
+  "Compare duas partidas simuladas com e sem o benefício. Meça o tempo até o mesmo objetivo.",
+  "Se uma rota ficar inviável sem compra, ajuste os ganhos básicos e repita."
+ ],
+ "332": [
+  "Use uma malha de sua autoria. Confira escala, pivô e orientação após a importação.",
+  "Em um rig próprio, reproduza uma pose conhecida e examine a articulação mais distante da raiz."
+ ],
+ "333": [
+  "Aplique uma textura quadriculada para localizar distorções de UV. Depois altere somente a rugosidade.",
+  "Gire a luz e compare o reflexo nas duas superfícies."
+ ],
+ "334": [
+  "Coloque uma peça perto da câmera e outra atrás. Mude o campo de visão mantendo as posições.",
+  "Desloque a câmera lateralmente e compare como a peça próxima encobre a distante."
+ ],
+ "335": [
+  "Crie versões próxima e distante do mesmo efeito. Reduza primeiro a emissão de partículas.",
+  "Observe a transição em movimento e confira se a ação continua reconhecível."
+ ],
+ "336": [
+  "Compare uma cena com geometria simples e outra com camadas transparentes na mesma câmera.",
+  "Registre o tempo por quadro em cada dispositivo disponível. Separe resultados medidos dos ainda desconhecidos."
+ ]
+})
 function plan(id){
  const pair=coaching[id]
  return pair?para(pair[0])+para(pair[1]):''
@@ -1166,7 +1977,7 @@ function guided(n){
    safe[2]+=briefFor(id)
    return ['Referência','Pedido','Mudança','Entrega'].map(label=>[label,...safe.slice(1)])
  }
- if(id===49)a[0][2]+=para(workbench[4])
+ 
  if(id===127)a[0][2]+='<p><a class="link" href="#/aula/121">Rever cliente e servidor</a></p>'
  if(practicalNotes[id])a[0][2]+=para(practicalNotes[id])
  a[0][2]+=docs(id)
@@ -1285,7 +2096,7 @@ function enrich24(id,steps){
  const flow=(...items)=>b(...items)
  switch(id){
  case 3:
- set(2,'Mensagem','Dê uma fala à parede',p('Apague a linha inicial. Use <code>print</code> para enviar uma mensagem e coloque sua frase entre aspas dentro dos parênteses.')+b('Por dentro de uma mensagem',['paper','print','Envia'],['speech','"Parede pronta"','Texto'],['ok','Output','Destino']),'Como juntar as partes?','Experimente <code>print("Parede pronta")</code>. As aspas delimitam a frase. Escolha outra mensagem para a sua parede.')
+ set(2,'Mensagem','Dê uma fala à parede',p('Apague a linha inicial. Escreva <code>print</code> e abra os parênteses. Dentro deles, escreva <code>"Parede pronta"</code> com as aspas. Feche os parênteses.')+'<img class="sceneLesson" src="assets/campus/6d59efec7c5a0f32.webp" alt="O monitor ao lado da parede mostra a mensagem Parede pronta.">'+p('O monitor representa a janela <b>Saída</b> do Studio. É lá que a frase vai aparecer quando você der Play. A parede continua igual.'),'Como juntar as partes?','Experimente <code>print("Parede pronta")</code>. Agora troque só o texto entre as aspas e rode de novo.')
  set(3,'Output','Encontre a voz da parede',p('Abra <b>Output</b> (Saída) e aperte <b>Play</b>. Procure a frase que você escolheu.')+o('Parede pronta')+p('A mensagem aparece para quem programa. O personagem não vê um balão.'))
  set(4,'Ordem','Faça a parede falar duas vezes',p('Pare o jogo. Acrescente uma segunda mensagem e rode de novo. Depois inverta as duas linhas.')+o('Entrada secreta','Parede pronta'),'O que devo comparar?','O Script lê as instruções de cima para baixo. A primeira mensagem do seu Script acompanha a primeira chamada de print.')
  break
@@ -1601,13 +2412,20 @@ tower[2]=tower[2].replace('<p>Abra os passos da montagem abaixo e faça uma alte
 }
 
 
+special[49]=[
+ ['Arsenal','Quem decide o preço da espada?',para('A espada custa 40 moedas. Amanhã ela entra em promoção. Se cada loja guardar o próprio preço, você vai precisar lembrar de alterar todas.')+'<img class="sceneLesson" src="'+ 'assets/campus/46eaea731c5bbeca.webp' +'" alt="Espadas encantadas disponíveis no Arsenal.">'+para('No Studio, abra uma Baseplate. Em ServerScriptService, crie um Script chamado Loja e um ModuleScript chamado Arsenal.'),'Preciso construir a loja inteira?',para('A janela Saída vai representar o balcão. Os dois scripts ficam lado a lado. O Script inicia a consulta e o ModuleScript fornece o catálogo.')],
+ ['Catálogo','Guarde o preço em um só lugar',para('Abra Arsenal. Use a tabela do modelo inicial ou crie uma tabela vazia chamada catalogo. Escolha um nome e use o mesmo até o fim.')+para('Antes do retorno final, defina uma função da tabela com a abertura <code>function catalogo.preco()</code>. Faça a função devolver 40 e feche com <code>end</code>.')+para('A última instrução do módulo deve devolver a tabela inteira.'),'Por que dois retornos?',para('O retorno dentro da função fornece o preço. O retorno no fim do módulo fornece a tabela que contém essa função.')],
+ ['Consulta','Consulte o catálogo',para('No Script Loja, guarde em uma variável chamada catalogo o resultado de <code>require(script.Parent.Arsenal)</code>. Agora você tem acesso à tabela.')+para('Consulte o preço com <code>catalogo.preco()</code>. Mostre o resultado dessa chamada com print e dê Play. Confira o preço na Saída.')+output24('40'),'Apareceu uma função na Saída?',para('Sem os parênteses você mostra a função. Com os parênteses você a executa e recebe o preço.')],
+ ['Promoção','Mude a etiqueta das duas lojas',para('Pare o jogo. Duplique Loja e dê à cópia o nome Quiosque. No Arsenal, troque 40 por 25. Rode de novo sem editar os dois Scripts.')+result24('Na Saída, confira a origem de cada linha',[['coin','Loja','25'],['coin','Quiosque','25']])+para('Se as duas mudaram juntas, você encontrou o lugar certo para a próxima promoção.'),'O que acontece com a tabela?',para('No mesmo ambiente do servidor, as duas chamadas a require para esse módulo recebem a mesma tabela. É a mesma ideia do baú compartilhado na aula 45.')]
+]
+const modulePictures=["assets/campus/46eaea731c5bbeca.webp", "assets/campus/870bf4956269393d.webp", "assets/campus/116c5b804581a458.webp", "assets/campus/9755cc2f10e2c538.webp", "assets/campus/7898833422d10467.webp", "assets/campus/d1fe6ce0087a166b.webp", "assets/campus/475bbc07c2d80899.webp", "assets/campus/77c13d2bb9484917.webp", "assets/campus/d1fceb04a7a7c25b.webp", "assets/campus/a49fc6202abdc729.webp", "assets/campus/b84a32cce5517816.webp", "assets/campus/6f6397bf82badec9.webp", "assets/campus/08f4bd3ffcc83431.webp", "assets/campus/d841ab2f5930eed5.webp", "assets/campus/ce7bd4ef9a3dd1c7.webp", "assets/campus/7474130e21d17e32.webp", "assets/campus/e9a12f6a38e95e99.webp", "assets/campus/24f9f773409d5db8.webp", "assets/campus/3034ffb00e86b913.webp", "assets/campus/a009d29085bdb281.webp", "assets/campus/1fdb932bc6279a30.webp", "assets/campus/59f3bfc8cac6196b.webp", "assets/campus/8dc744073dced0bf.webp", "assets/campus/c3ee67d28349fa1f.webp", "assets/campus/c7c1db9c189182e5.webp", "assets/campus/5a7cde19dfab0349.webp", "assets/campus/2d4cc19c8bb8fd79.webp", "assets/campus/0b4d3f4715ed08fd.webp", "assets/campus/1cec6674c6ba47c6.webp", "assets/campus/5c8fd38cf17c4008.webp", "assets/campus/1b45c660edabf6b8.webp", "assets/campus/e5104cc69108184c.webp", "assets/campus/67b59b17bf68bf38.webp", "assets/campus/dd9fde3eb71c464b.webp", "assets/campus/92be4178a6b857f9.webp", "assets/campus/40af24ce8b3fe1c1.webp", "assets/campus/a72d19202025b64c.webp", "assets/campus/35e6079895732b3a.webp", "assets/campus/508e6458967da015.webp", "assets/campus/1d2d487a8482b4cc.webp", "assets/campus/f304235a905c3270.webp", "assets/campus/8c91cb4bd8c391a5.webp", "assets/campus/9c440e03d272cc6c.webp", "assets/campus/9a7fb6d656ac6df9.webp", "assets/campus/bb3777bd61e7be16.webp", "assets/campus/aa559044ad4008d8.webp", "assets/campus/e3ee5d7ff2d8d9b8.webp", "assets/campus/79825f79954fab1c.webp"]
 function renderFive(k=step5,moving=false){
  const number=activeLesson+1,parts=phaseTwo[number]||enrich24(number,guided(activeLesson)),lessonName=nameOf(activeLesson)
  step5=k>=0&&k<4&&Number.isInteger(k)?k:0
  try{localStorage.setItem('campus.step'+number,step5)}catch{}
  const [label,title,lessonBody,tip,help]=parts[step5],body=lessonBody+(phaseTwo[number]&&number%6===0&&step5===3?logbook(number):''),yes=done.has(activeLesson),pos=step5+1
  app.innerHTML='<div id="rail5"><button class="mobile5" aria-controls="fiveMenu" aria-expanded="false" data-click="this15">'+lessonName+' <small>Etapa '+pos+'/4 ▾</small></button><div class="desk5"><div class="label5">Aula '+pad(number)+'</div><p class="lessonname">'+lessonName+'</p><div class="progress5"><span>Etapa atual</span><span>'+pos+' de 4</span></div></div><div class="bar5" aria-hidden="true"><div style="width:'+pos*25+'%"></div></div><div id="fiveMenu" class="steps5" role="navigation" aria-label="Etapas da aula">'+parts.map((part,i)=>'<button '+(i===step5?'aria-current="step"':'')+' data-click="step" data-step="'+i+'"><span>'+(i+1)+'</span>'+part[0]+'</button>').join('')+'</div><div class="module5"><a href="#/f/'+(mods[mid(activeLesson)].f+1)+'">← '+modCode(mid(activeLesson))+'</a><small>'+count(mid(activeLesson))+' de 6 aulas concluídas · '+pct(6-count(mid(activeLesson)),6)+' restante</small></div></div>'+
- '<article id="text5" aria-labelledby="title5">'+(step5===0?($('art'+number)?.innerHTML||''):'')+'<div class="chapterTitle"><div class="label5">Etapa '+pos+' de 4 &nbsp; / &nbsp; '+label+'</div><button id="focusMode5" class="quietToggle" data-click="mode16" title="Ocultar imagem e navegação"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5M8 12h8"/></svg><span><span class="long5">Modo </span>foco</span></button></div><h1 id="title5" tabindex="-1"><span class="vh5">Aula '+number+', '+lessonName+'. Etapa '+pos+' de 4. </span>'+title+'</h1><div class="reading5">'+body+'<details><summary>'+tip+'</summary>'+help+'</details></div><div class="foot5">'+(step5?'<button class="prev5" data-click="renderFive17">← Etapa anterior</button>':'')+(step5<3?'<button class="btn" data-click="renderFive18"><span class="vh5">Próximo passo, </span>'+parts[step5+1][0]+' '+ic('arrow')+'</button>':(yes?'<button class="prev5" data-click="complete19">✓ Concluída · desfazer</button>':'<button class="btn" data-click="complete20">Concluir aula '+ic('tick')+'</button>'))+'</div>'+lessonPager(activeLesson)+'</article>'
+ '<article id="text5" aria-labelledby="title5">'+(step5===0?(number>=50?'<img class="art" alt="" src="'+modulePictures[mid(activeLesson)-8]+'"><p class="mission">Projeto · '+escapeLuau(modTasks[mid(activeLesson)].name)+'</p>':($('art'+number)?.innerHTML||'')):'')+'<div class="chapterTitle"><div class="label5">Etapa '+pos+' de 4 &nbsp; / &nbsp; '+label+'</div><button id="focusMode5" class="quietToggle" data-click="mode16" title="Ocultar imagem e navegação"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5M8 12h8"/></svg><span><span class="long5">Modo </span>foco</span></button></div><h1 id="title5" tabindex="-1"><span class="vh5">Aula '+number+', '+lessonName+'. Etapa '+pos+' de 4. </span>'+title+'</h1><div class="reading5">'+body+'<details><summary>'+tip+'</summary>'+help+'</details></div><div class="foot5">'+(step5?'<button class="prev5" data-click="renderFive17">← Etapa anterior</button>':'')+(step5<3?'<button class="btn" data-click="renderFive18"><span class="vh5">Próximo passo, </span>'+parts[step5+1][0]+' '+ic('arrow')+'</button>':(yes?'<button class="prev5" data-click="complete19">✓ Concluída · desfazer</button>':'<button class="btn" data-click="complete20">Concluir aula '+ic('tick')+'</button>'))+'</div>'+lessonPager(activeLesson)+'</article>'
  if(moving){window.scrollTo(0,0);focus5()}
 }
 
@@ -1644,6 +2462,7 @@ function campusAction(event) {
   case 'font2': font=Math.max(15,font-2);prefs(); break
   case 'font3': font=Math.min(25,font+2);prefs(); break
   case 'dark4': dark=!dark;prefs(); break
+  case 'phase': flipPhase(control,control.getAttribute('aria-expanded')!=='true');syncExpand();break
   case 'bulk5': bulk(); break
   case 'resetAll6': resetAll(); break
   case 'award7': document.getElementById("award").close(); break
