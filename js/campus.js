@@ -415,6 +415,13 @@ function syncExpand(){
 const b=$('allmods');if(b)b.textContent=document.querySelector('#results details[data-m]:not([open]),.phaseButton[aria-expanded="false"]')?'Expandir tudo':'Recolher tudo'
 }
 function catalog(){
+const student=app.querySelector('.student')
+if(student){
+ const intro=(phase<0?mods[activeMod()]?.f:phase)===0
+ const src=intro?'assets/campus/ef8ac7e80f93cb10.webp':$('studentPic').content.firstElementChild.getAttribute('src')
+ if(student.getAttribute('src')!==src)student.src=src
+ student.classList.toggle('firstScene',intro)
+}
 let term=norm(query.trim()),here=current(),s='',found=0,byId=term.match(/^(?:aula\s*)?0*(\d+)$/),selected=phase
 $('heading').textContent=phase<0?'Grade completa':phases[phase].title
 for(let [i,p] of phases.entries()){
