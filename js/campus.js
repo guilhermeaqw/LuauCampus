@@ -396,7 +396,7 @@ function nameOf(n){return storyTitles[n]}
 function taskName(n){return n%6===5?modTasks[mid(n)].name:''}
 function lessonRow(n,here){
 const yes=done.has(n),task=taskName(n),cur=n===here&&!yes
-return '<div class="unit '+(yes?'checked':cur?'here':'')+'" data-id="'+n+'"><button class="check" title="'+(yes?'Desmarcar conclusão':'Marcar como concluída')+'" aria-label="'+(yes?'Desmarcar':'Concluir')+' aula '+(n+1)+'" aria-pressed="'+yes+'" data-click="lesson" data-lesson="'+n+'">'+ic('tick')+'</button><a '+(cur?'aria-current="step" ':'')+'title="'+escapeLuau(mods[mid(n)].less[n%6]).replaceAll('"','&quot;')+'" href="#/aula/'+(n+1)+'"><span class="serial">'+String(n+1).padStart(3,'0')+'</span><strong>'+nameOf(n)+(task?'<em>'+(task.toLowerCase()===nameOf(n).toLowerCase()?'Projeto do módulo':'Projeto · '+task)+'</em>':'')+'</strong>'+(yes?'<small>Concluída</small>':cur?'<small>Atual</small>':'')+ic('right')+'</a></div>'
+return '<div class="unit '+(yes?'checked':cur?'here':'')+'" data-id="'+n+'"><button class="check" title="'+(yes?'Desmarcar conclusão':'Marcar como concluída')+'" aria-label="'+(yes?'Desmarcar':'Concluir')+' aula '+(n+1)+'" aria-pressed="'+yes+'" data-click="lesson" data-lesson="'+n+'">'+ic('tick')+'</button><a '+(cur?'aria-current="step" ':'')+'title="'+escapeLuau(mods[mid(n)].less[n%6]).replaceAll('"','&quot;')+'" href="#/aula/'+(n+1)+'"><span class="serial">'+String(n+1).padStart(3,'0')+'</span><strong>'+nameOf(n)+(task?'<em>'+(task.toLowerCase()===nameOf(n).toLowerCase()?'Projeto do módulo':'Projeto · '+task)+'</em>':'')+'</strong>'+(yes?'<small>Concluída</small>':cur?'<small>'+(n===0?'Começar':'Continuar')+'</small>':'')+ic('right')+'</a></div>'
 }
 function flipPhase(button,on){
  const i=Number(button.dataset.phase)
@@ -429,13 +429,13 @@ return !term||term.split(/\s+/).every(t=>t.length>2||/[^a-z0-9]/.test(t)?data.in
 })
 if(!arr.length)continue
 found+=arr.length
-list+='<details data-m="'+k+'" '+(openMods.has(k)?'open':'')+'><summary><span class="idx">'+(k<48?'M'+pad(k+1):'E'+pad(k-47))+'</span><b>'+m.title+'</b><small>'+(x===6?'Concluído':x+'/6')+'</small>'+ic('down')+'</summary>'+arr.map(n=>lessonRow(n,here)).join('')+'</details>'
+list+='<details class="'+(!x&&k!==mid(here)?'future':'')+'" data-m="'+k+'" '+(openMods.has(k)?'open':'')+'><summary><span class="idx">'+(k<48?'M'+pad(k+1):'E'+pad(k-47))+'</span><b>'+m.title+'</b><small>'+(x===6?'Concluído':x+'/6')+'</small>'+ic('down')+'</summary>'+arr.map(n=>lessonRow(n,here)).join('')+'</details>'
 }
 if(!list)continue
 const opened=phase>=0||openPhases.has(i)
 const active=here===-1?i===12:here>=0&&mods[mid(here)].f===i
 const heading='<h3><button type="button" class="phaseButton" data-click="phase" data-phase="'+i+'" aria-controls="phaseBody'+i+'" aria-expanded="'+opened+'"><b><span>'+(i===12?'Trilhas':'Fase '+pad(i+1))+(active?' · Atual':'')+'</span>'+p.title+'</b>'+ic('down')+'</button></h3>'
-s+='<section class="groupAll" id="group'+i+'">'+(phase<0?heading:'')+'<div id="phaseBody'+i+'" '+(opened?'':'hidden')+'>'+(i===12?selectElective():'')+list+(i<12&&!term&&filter!=='Concluídas'?'<a class="finalProject" href="#/aula/'+(24*(i+1))+'"><span>Projeto da fase</span>'+phaseTasks[i][0]+ic('arrow')+'</a>':'')+'</div></section>'
+s+='<section class="groupAll '+(!active&&!p.mods.some((_,j)=>count(i*4+j))?'future':'')+'" id="group'+i+'">'+(phase<0?heading:'')+'<div id="phaseBody'+i+'" '+(opened?'':'hidden')+'>'+(i===12?selectElective():'')+list+(i<12&&!term&&filter!=='Concluídas'?'<a class="finalProject" href="#/aula/'+(24*(i+1))+'"><span>Projeto da fase</span>'+phaseTasks[i][0]+ic('arrow')+'</a>':'')+'</div></section>'
 }
 const jump=phase===-1&&!term&&filter==='Todas'&&here>=0?'<a class="link" href="#/aula/'+(here+1)+'">'+(here===0?'Começar aula 1':'Retomar aula '+(here+1))+' '+ic('arrow')+'</a>':''
 const tools='<div class="row found"><span role="status">'+found+(found===1?' aula':' aulas')+(phase<0&&!term&&filter==='Todas'?' · 56 módulos':'')+'</span>'+jump+(found?'<button class="link" id="allmods" data-click="bulk5">Recolher módulos</button>':'')+'</div>'
@@ -6980,7 +6980,7 @@ const requirements=games.map(g=>g[2].split(',').map(Number))
 const missing=i=>requirements[i].filter(n=>!done.has(n-1))
 const fresh=i=>!missing(i).length&&!Object.keys(labState(i+1)).length
 const projectOrder=games.map((_,i)=>i).sort((a,b)=>Math.max(...requirements[a])-Math.max(...requirements[b]))
-const priority=i=>missing(i).length?2:fresh(i)?0:1
+
 function glow(){
  const link=$('nav').querySelector('a[href="#/projetos"]')
  const count=projectOrder.filter(fresh).length+Number(gradNew())
@@ -7002,6 +7002,7 @@ function projectView(i,part){
   app.innerHTML=top+'<h2>Projeto bloqueado</h2><p>Conclua '+(pending.length===1?'esta aula':'estas aulas')+' para liberar o projeto.</p>'+pending.map(n=>'<p><a class="link" href="#/aula/'+n+'">Aula '+pad(n)+' · '+escapeLuau(nameOf(n-1))+' '+ic('arrow')+'</a></p>').join('')+'</article>'
   return
  }
+ if(!projectDone(i))writeNote('recentProject',i)
  if(fresh(i))writeNote('lab'+id,{opened:true})
  glow()
  app.innerHTML=top+projectBrief(i)+'<details class="log" '+(part===5?'open':'')+'><summary>Registrar no portfólio · opcional</summary>'+bookFields(id,checks)+'</details>'+(projectPhase(i)<10?'<details><summary>Desafio extra</summary><p>'+variation+'</p></details>':'')+'</article>'
@@ -7022,16 +7023,36 @@ function level(id){
  if(!v.change?.trim())return 'Independente'
  return !v.stale&&v.review?.trim()?'Revisão registrada':'Adaptado'
 }
+function projectDone(i){
+ const v=labState(i+1)
+ return [0,1,2].every(n=>v['pass'+n])&&!!v.evidence?.trim()
+}
+function selectedProject(){
+ const list=projectOrder.filter(i=>!projectDone(i))
+ const unlocked=list.filter(i=>!missing(i).length)
+ const last=journal.recentProject
+ return unlocked.includes(last)?last:unlocked.find(i=>level(i+1)==='Em prática')??unlocked[0]??list[0]
+}
+function cardFor(i,chosen){
+ const [name,type,refs,goal]=games[i],locked=missing(i),done=projectDone(i)
+ const pick=i===chosen
+ const label=pick?locked.length?'Ir para a aula '+pad(locked[0]):fresh(i)?'Começar projeto':'Continuar projeto':done?'✓ Concluído':lockLabel(i)
+ const link=pick&&locked.length?'#/aula/'+locked[0]:'#/projeto/'+(i+1)
+ const caption=pick?(locked.length?'Próximo desbloqueio':'Seu projeto atual'):type
+ return '<a class="gamecard '+(pick?'spotlight':done?'finished':'later')+(locked.length?' locked':'')+'" href="'+link+'" '+(pick?'aria-current="step"':'')+'><img loading="lazy" alt="" src="'+pictures[i]+'"><div><span>'+caption+' · Fase '+pad(projectPhase(i))+'</span><h2>'+name+'</h2><p>'+goal+'</p><strong>'+label+' '+ic('arrow')+'</strong></div></a>'
+}
+
 function catalogGames(){
- app.innerHTML='<section class="labs"><div class="labhead"><h1 tabindex="-1">Projetos</h1><a class="link" href="#/portfolio">Meu portfólio '+ic('arrow')+'</a></div><p class="subLab">'+projectOrder.filter(i=>!missing(i).length).length+' de '+games.length+' projetos liberados. A ajuda diminui conforme a fase de cada projeto.</p>'+gradLink()+'<div class="labfilters"><input type="search" aria-label="Buscar projeto" placeholder="Buscar jogo ou mecânica"><select aria-label="Tipo de projeto"><option value="">Todos os tipos</option>'+tracks.map(x=>'<option>'+x+'</option>').join('')+'</select><select aria-label="Fase do projeto"><option value="">Todas as fases</option>'+Array.from({length:12},(_,i)=>'<option value="'+(i+1)+'">Fase '+pad(i+1)+'</option>').join('')+'</select><label><input type="checkbox"> Só liberados</label></div><div class="labgrid"></div></section>'
+ app.innerHTML='<section class="labs"><div class="labhead"><h1 tabindex="-1">Projetos</h1><a class="link" href="#/portfolio">Meu portfólio '+ic('arrow')+'</a></div><p class="subLab">'+projectOrder.filter(i=>!missing(i).length).length+' de '+games.length+' projetos liberados.</p>'+gradLink()+'<div class="labfilters"><input type="search" aria-label="Buscar projeto" placeholder="Buscar jogo ou mecânica"><select aria-label="Tipo de projeto"><option value="">Todos os tipos</option>'+tracks.map(x=>'<option>'+x+'</option>').join('')+'</select><select aria-label="Fase do projeto"><option value="">Todas as fases</option>'+Array.from({length:12},(_,i)=>'<option value="'+(i+1)+'">Fase '+pad(i+1)+'</option>').join('')+'</select><label><input type="checkbox"> Só liberados</label></div><div class="labgrid"></div></section>'
  const input=app.querySelector('input'),[select,phaseSelect]=app.querySelectorAll('select'),available=app.querySelector('input[type=checkbox]')
  input.value=projectQuery;select.value=trackFilter;phaseSelect.value=phaseFilter;available.checked=onlyAvailable
  function update(){
-  const matches=[...projectOrder].sort((a,b)=>priority(a)-priority(b)).map(i=>{
+  const chosen=selectedProject()
+  const matches=[...projectOrder].sort((a,b)=>(b===chosen)-(a===chosen)||Number(!!missing(a).length)-Number(!!missing(b).length)).map(i=>{
    const [name,type,refs,goal]=games[i]
    if(trackFilter&&trackFilter!==type||phaseFilter&&projectPhase(i)!==Number(phaseFilter)||onlyAvailable&&missing(i).length)return ''
    if(!norm([name,type,goal,games[i][7],i===0?'skillshot moba':i===3?'teleport dados lobby':i===4?'tower defense':''].join(' ')).includes(norm(projectQuery.trim())))return ''
-   return '<a class="gamecard '+(missing(i).length?'locked':fresh(i)?'newGame':'')+'" href="#/projeto/'+(i+1)+'"><img loading="lazy" alt="" src="'+pictures[i]+'"><div><span>'+type+' · Fase '+pad(projectPhase(i))+'</span><h2>'+name+'</h2><p>'+goal+'</p><strong>'+(missing(i).length?'<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3"/></svg>':'')+lockLabel(i)+' '+ic('arrow')+'</strong></div></a>'
+   return cardFor(i,chosen)
   }).join('')
   app.querySelector('.labgrid').innerHTML=matches||'<p role="status">Nenhum projeto encontrado. Ajuste os filtros ou a busca.</p>'
  }
